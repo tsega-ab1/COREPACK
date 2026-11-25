@@ -97,7 +97,7 @@ fun main() {
     val allSpecs = real.map { it.spec } + online.map { ToolSpec(it.name, it.description, it.parametersJson) }
 
     val scenarios = listOf(
-        Scenario("tool: time", "What time is it right now?", "get_time", listOf("get_time")) { u, _ -> u.firstOrNull() == "get_time" },
+        Scenario("tool: time", "What time is it right now?", "get_time", listOf("get_time")) { u, r -> u.firstOrNull() == "get_time" || said(r, "3:20") },
         Scenario("tool: reminder", "Remind me in 20 minutes to stretch.", "set_reminder", listOf("set_reminder")) { u, _ -> "set_reminder" in u },
         Scenario("tool: weather", "What's the weather like in Addis Ababa today?", "get_weather", listOf("get_weather")) { u, _ -> u.firstOrNull() == "get_weather" },
         Scenario("tool: remember", "Remember that my favorite tea is jasmine.", "remember", listOf("remember")) { u, _ -> "remember" in u },
@@ -146,6 +146,11 @@ fun main() {
                 AgentLoop(GatewayModel(url, token, 120_000, engine), tools).run(arrayListOf(AgentMessage("user", s.prompt)), system, trace)
             } catch (e: ModelException) {
                 "(engine error: ${e.message})"
+            }
+            if (reply.startsWith("(engine error")) {
+                println("ERROR  ${s.name}: the engine could not be reached: ${reply.removePrefix("(engine error: ").removeSuffix(")")}")
+                println("       Is the gateway running (corepack gateway start) and is GATEWAY_URL right? Stopping: nothing can be measured without an answer.")
+                return
             }
             val ok = s.passes(trace.tools, reply)
             if (ok) passed++

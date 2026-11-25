@@ -49,6 +49,7 @@ compile confirm "$AGENT"/*.kt "$HERE/ConfirmTextTests.kt"
 compile toolarch "$AGENT"/*.kt "$HERE/ToolArchTests.kt"
 compile delegation "$AGENT"/*.kt "$HERE/DelegationTests.kt"
 compile nudge "$AGENT"/*.kt "$HERE/NudgeTests.kt"
+compile behavior "$AGENT"/*.kt "$PET/ChatStore.kt" "$HERE/BehaviorTests.kt"
 compile look "$PET/Phase.kt" "$AGENT/Types.kt" "$PET"/look/*.kt "$HERE/PetLookTests.kt"
 compile e2e "$AGENT"/*.kt "$HERE/E2E.kt"
 
