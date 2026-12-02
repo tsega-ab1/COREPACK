@@ -54,5 +54,11 @@ def run(args=None) -> int:
     ui.hint(f"port={cfg['port']}  peers={cfg['peers'] or 'auto-discover'}  "
             f"token={'set' if cfg['token'] else 'none'}")
     print()
+    from . import knowledge
+    for status, what, detail in knowledge.diagnose():
+        {"ok": ui.ok, "warn": ui.warn, "fail": ui.fail}[status](f"{what}: {detail}")
+        if status == "fail":
+            problems += 1
+    print()
     (ui.ok if not problems else ui.warn)("All good" if not problems else f"{problems} thing(s) to fix")
     return 0

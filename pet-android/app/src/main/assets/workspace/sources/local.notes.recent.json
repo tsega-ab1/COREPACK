@@ -1,0 +1,35 @@
+{
+  "source": "local:notes.recent",
+  "description": "The newest notes from the phone's notebook. Rows have title, text and created.",
+  "returns": "rows",
+  "args_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+      }
+    }
+  },
+  "fields": [
+    "title",
+    "text",
+    "created"
+  ],
+  "needs_secrets": [],
+  "side_effects": false,
+  "dry_run_fixture": {
+    "shape": "rows",
+    "value": {
+      "items": [
+        {
+          "title": "Pharmacy hours",
+          "text": "Opens at 8",
+          "created": "20 Nov"
+        }
+      ]
+    }
+  }
+}

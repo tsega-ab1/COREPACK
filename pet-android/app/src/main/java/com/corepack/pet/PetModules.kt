@@ -1,6 +1,8 @@
 package com.corepack.pet
 
 import android.content.Context
+import com.corepack.pet.workspace.WorkspaceHub
+import com.corepack.pet.workspace.WorkspaceModule
 import com.corepack.pet.agent.AddTaskTool
 import com.corepack.pet.agent.BuiltinHints
 import com.corepack.pet.agent.CancelReminderTool
@@ -34,11 +36,20 @@ object PetModules {
     // One instance for the whole app, so the list of online tools is remembered between messages.
     private var remote: RemoteToolsModule? = null
 
+    // One gateway client for the online tools and for the workspace builder's data sources.
+    private var gateway: HttpToolGateway? = null
+
+    @Synchronized
+    fun gateway(app: Context): HttpToolGateway {
+        val appContext = app.applicationContext
+        return gateway ?: HttpToolGateway({ Prefs.baseUrl(appContext) }, { Prefs.token(appContext) }).also { gateway = it }
+    }
+
     @Synchronized
     private fun remote(app: Context): RemoteToolsModule {
         val appContext = app.applicationContext
         return remote ?: RemoteToolsModule(
-            HttpToolGateway({ Prefs.baseUrl(appContext) }, { Prefs.token(appContext) }),
+            gateway(appContext),
             { PetAgent.toolConfirmer },
             modelFor = { engine -> GatewayModel(Prefs.baseUrl(appContext), Prefs.token(appContext), 120_000, engine, Prefs.apiKey(appContext), Prefs.provider(appContext), Prefs.model(appContext)) },
         ).also { remote = it }
@@ -51,6 +62,7 @@ object PetModules {
         PhoneActionsModule(app),
         ScreenModule(),
         LookupsModule(),
+        WorkspaceModule(WorkspaceHub.env(app)),
         remote(app),
     )
 }

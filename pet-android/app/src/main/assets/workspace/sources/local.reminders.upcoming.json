@@ -1,0 +1,33 @@
+{
+  "source": "local:reminders.upcoming",
+  "description": "Reminders on this phone that are still waiting, soonest first. Rows have text and due.",
+  "returns": "rows",
+  "args_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+      }
+    }
+  },
+  "fields": [
+    "text",
+    "due"
+  ],
+  "needs_secrets": [],
+  "side_effects": false,
+  "dry_run_fixture": {
+    "shape": "rows",
+    "value": {
+      "items": [
+        {
+          "text": "Drink water",
+          "due": "Sat 21 Nov, 16:00"
+        }
+      ]
+    }
+  }
+}

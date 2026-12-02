@@ -1,0 +1,33 @@
+[
+  {
+    "name": "status",
+    "props": {"title": "Running low", "variant": "status", "max_items": 5, "empty_text": "Everything is stocked.", "status_rules": [{"lt": 3, "tone": "bad"}, {"lt": 10, "tone": "warn"}]},
+    "data": {"shape": "rows", "value": {"items": [
+      {"title": "Berbere (kg)", "subtitle": "Supplier: Ato Dawit, Merkato", "status": 2},
+      {"title": "Mitmita (kg)", "subtitle": "Supplier: Ato Dawit, Merkato", "status": 6},
+      {"title": "Korarima (g)", "subtitle": "Supplier: W/ro Almaz, Shashemene", "status": 8}
+    ]}}
+  },
+  {
+    "name": "ranked",
+    "props": {"title": "Top sellers this week", "variant": "ranked", "max_items": 3},
+    "data": {"shape": "rows", "value": {"items": [
+      {"title": "Shiro powder", "trailing": "412 sold"},
+      {"title": "Berbere", "trailing": "366 sold"},
+      {"title": "Ground ginger", "trailing": "208 sold"}
+    ]}}
+  },
+  {
+    "name": "compact",
+    "props": {"title": "Pickups tomorrow", "variant": "compact"},
+    "data": {"shape": "rows", "value": {"items": [
+      {"title": "Hiwot Bekele", "subtitle": "2 kg berbere, 1 kg shiro", "trailing": "9:00"},
+      {"title": "Hotel Selam kitchen", "subtitle": "10 kg mixed spices", "trailing": "14:30"}
+    ]}}
+  },
+  {
+    "name": "plain_empty",
+    "props": {"title": "Overdue payments", "variant": "plain", "empty_text": "No overdue payments."},
+    "data": {"shape": "rows", "value": {"items": []}}
+  }
+]

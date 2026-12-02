@@ -48,6 +48,7 @@ compile remote "$AGENT"/*.kt "$HERE/RemoteToolTests.kt"
 compile confirm "$AGENT"/*.kt "$HERE/ConfirmTextTests.kt"
 compile toolarch "$AGENT"/*.kt "$HERE/ToolArchTests.kt"
 compile delegation "$AGENT"/*.kt "$HERE/DelegationTests.kt"
+compile workspace "$AGENT"/*.kt "$PET"/workspace/*.kt "$HERE/WorkspaceTests.kt"
 compile nudge "$AGENT"/*.kt "$HERE/NudgeTests.kt"
 compile behavior "$AGENT"/*.kt "$PET/ChatStore.kt" "$HERE/BehaviorTests.kt"
 compile look "$PET/Phase.kt" "$AGENT/Types.kt" "$PET"/look/*.kt "$HERE/PetLookTests.kt"
@@ -82,6 +83,9 @@ java -cp "$OUT/delegation:$CP" DelegationTestsKt
 
 echo "== behavior tests (chaining, recovery, approval, reporting, memory)"
 PET_SRC="$PET" java -cp "$OUT/behavior:$CP" BehaviorTestsKt
+
+echo "== workspace tests (contract, checker, sources, secrets, tools, approvals)"
+WS_ASSETS="$HERE/../app/src/main/assets/workspace" java -cp "$OUT/workspace:$CP" WorkspaceTestsKt
 
 echo "== nudge tests"
 java -cp "$OUT/nudge:$CP" NudgeTestsKt

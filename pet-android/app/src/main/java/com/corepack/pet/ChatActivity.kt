@@ -17,6 +17,9 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.corepack.pet.agent.ToolConfirmText
+import com.corepack.pet.workspace.FormAsker
+import com.corepack.pet.workspace.WorkspaceFormDialog
+import com.corepack.pet.workspace.WorkspaceHub
 import com.corepack.pet.agent.ToolConfirmer
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -206,15 +209,20 @@ class ChatActivity : Activity() {
         answered && allowed.get()
     }
 
+    /** request_input's form. Called on the worker thread; waits for the answer, like the approval question above. */
+    private val formAsker = FormAsker { spec -> WorkspaceFormDialog.ask(this, spec) }
+
     override fun onStart() {
         super.onStart()
         visible = true
         PetAgent.toolConfirmer = confirmer
+        WorkspaceHub.asker = formAsker
     }
 
     override fun onStop() {
         visible = false
         if (PetAgent.toolConfirmer === confirmer) PetAgent.toolConfirmer = null
+        if (WorkspaceHub.asker === formAsker) WorkspaceHub.asker = null
         super.onStop()
     }
 

@@ -61,7 +61,57 @@ class Handler(BaseHTTPRequestHandler):
     def _is_owner(self) -> bool:
         return self._tenant is not None and self._tenant.owner
 
+    def _knowledge(self, method: str):
+        """Owner-only data management: /v1/knowledge/{stats,diag,search,add,<layer>,item/<id>}."""
+        from urllib.parse import parse_qs, urlparse
+        from . import knowledge
+        if not self._authed():
+            return self._err(401, "Missing or wrong token", "unauthorized")
+        if not self._is_owner():
+            return self._err(403, "Only the owner can manage knowledge", "forbidden")
+        u = urlparse(self.path)
+        parts = [p for p in u.path.split("/") if p][2:]
+        qs = parse_qs(u.query)
+        try:
+            body = {}
+            if method == "POST":
+                n = int(self.headers.get("Content-Length", "") or 0)
+                if n < 0 or n > MAX_BODY:
+                    return self._err(413, "Request body too large", "bad_request")
+                body = json.loads(self.rfile.read(n) or b"{}")
+            if method == "GET" and parts == ["stats"]:
+                return self._json(200, knowledge.stats())
+            if method == "GET" and parts == ["diag"]:
+                return self._json(200, {"checks": [
+                    {"status": s, "what": w, "detail": d} for s, w, d in knowledge.diagnose()]})
+            if method == "GET" and len(parts) == 1 and parts[0] in knowledge.LAYERS:
+                limit = min(int(qs.get("limit", ["50"])[0]), 200)
+                offset = max(int(qs.get("offset", ["0"])[0]), 0)
+                return self._json(200, {"items": knowledge.items(parts[0], limit, offset)})
+            if method == "POST" and parts == ["search"]:
+                return self._json(200, {"results": knowledge.search(
+                    str(body["query"]), body.get("layers"), min(int(body.get("limit", 5)), 20))})
+            if method == "POST" and parts == ["add"]:
+                saved = knowledge.add(body["layer"], str(body.get("title", "")), str(body["text"]),
+                                      str(body.get("source", "")), body.get("ttl"),
+                                      bool(body.get("pinned")))
+                return self._json(200, {"saved": saved})
+            if method == "DELETE" and len(parts) == 2 and parts[0] == "item":
+                return self._json(200, {"deleted": knowledge.delete(int(parts[1]))})
+            if method == "DELETE" and len(parts) == 1 and parts[0] in knowledge.LAYERS:
+                return self._json(200, {"deleted": knowledge.clear(parts[0])})
+        except (ValueError, TypeError, KeyError):
+            return self._err(400, "Bad request", "bad_request")
+        self._err(404, "Not found", "not_found")
+
+    def do_DELETE(self):
+        if self.path.startswith("/v1/knowledge/"):
+            return self._knowledge("DELETE")
+        self._err(404, "Not found", "not_found")
+
     def do_GET(self):
+        if self.path.startswith("/v1/knowledge/"):
+            return self._knowledge("GET")
         if self.path == "/health":
             return self._json(200, {"ok": True, "service": "corepack-gateway"})
         if self.path in ("/v1/models", "/models"):
@@ -117,6 +167,9 @@ class Handler(BaseHTTPRequestHandler):
         except McpError as e:
             self.gw.log(f"MCP call {name} failed after {int((time.monotonic() - t0) * 1000)} ms: {e}")
             return self._err(502, f"The tool server failed: {e}", "tool_server_error")
+        from . import knowledge
+        knowledge.remember_tool(name, arguments, result, self.gw.cfg.get("rag_cache_tools"),
+                                self.gw.cfg.get("rag_cache_hours"))
         self._json(200, result)
         self.gw.log(f"MCP call {name}  {'ok' if result['ok'] else 'error'}  {int((time.monotonic() - t0) * 1000)} ms")
 
@@ -162,6 +215,8 @@ class Handler(BaseHTTPRequestHandler):
         self.gw.log(f"MCP {what}  ok  {int((time.monotonic() - t0) * 1000)} ms")
 
     def do_POST(self):
+        if self.path.startswith("/v1/knowledge/"):
+            return self._knowledge("POST")
         if self.path == "/v1/tools/call":
             return self._tool_call()
         if self.path == "/v1/resources/read":
@@ -205,6 +260,11 @@ class Handler(BaseHTTPRequestHandler):
                                           "Add your own API key in the app's settings to keep chatting, or try again tomorrow.",
                                      "daily_limit", {"Retry-After": "3600"})
         payload = gw.build_payload(body)
+        if tenant.owner:
+            from . import knowledge
+            n_ctx = knowledge.attach(payload, gw.cfg.get("rag_layers"))
+            if n_ctx:
+                gw.log(f"knowledge: added {n_ctx} stored chunk(s) to the prompt")
         engine = None if not tenant.owner else gw.engine_for(body)      # testers never reach the owner's named engines
         private = self.mcp.recently_private() or self.mcp.conversation_is_private(body.get("messages"))
         if private:

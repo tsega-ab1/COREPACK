@@ -1,0 +1,35 @@
+{
+  "source": "local:tasks.list",
+  "description": "The tasks on this phone. open_only true hides finished ones.",
+  "returns": "checklist",
+  "args_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "open_only": {
+        "type": "boolean"
+      }
+    }
+  },
+  "fields": [],
+  "needs_secrets": [],
+  "side_effects": false,
+  "dry_run_fixture": {
+    "shape": "checklist",
+    "value": {
+      "items": [
+        {
+          "id": "t1",
+          "label": "Buy bread",
+          "done": false,
+          "due": "2026-11-22"
+        },
+        {
+          "id": "t2",
+          "label": "Call the pharmacy",
+          "done": true
+        }
+      ]
+    }
+  }
+}

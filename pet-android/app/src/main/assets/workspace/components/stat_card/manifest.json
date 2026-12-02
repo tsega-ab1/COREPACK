@@ -1,0 +1,25 @@
+{
+  "type": "stat_card",
+  "version": 1,
+  "category": "metric",
+  "description": "One headline number with an optional change indicator or goal. Use for totals, counts and balances.",
+  "use_when": ["tracking a single key figure", "comparing today with yesterday", "showing progress toward a goal"],
+  "avoid_when": ["the user needs to see a trend over many days (use a chart)", "more than one number must be compared side by side in detail"],
+  "accepts": ["scalar"],
+  "fields": {"required": [], "optional": []},
+  "variants": ["plain", "trend", "progress", "compare"],
+  "props_schema": {
+    "type": "object",
+    "required": ["title"],
+    "additionalProperties": false,
+    "properties": {
+      "title": {"type": "string", "maxLength": 40},
+      "variant": {"enum": ["plain", "trend", "progress", "compare"]},
+      "format": {"enum": ["number", "currency_etb", "percent"]},
+      "goal": {"type": "number", "description": "Overrides data.goal. Required for the progress variant if the source gives none."},
+      "good_direction": {"enum": ["up", "down"], "description": "Which change is good. Costs and spoilage are good when down."}
+    }
+  },
+  "events": [],
+  "size": {"min_cols": 1, "max_cols": 2}
+}

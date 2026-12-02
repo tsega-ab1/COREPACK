@@ -1,0 +1,22 @@
+[
+  {
+    "name": "plain",
+    "props": {"title": "Customers today", "variant": "plain", "format": "number"},
+    "data": {"shape": "scalar", "value": {"value": 37}}
+  },
+  {
+    "name": "trend",
+    "props": {"title": "Sales today", "variant": "trend", "format": "currency_etb", "good_direction": "up"},
+    "data": {"shape": "scalar", "value": {"value": 18450, "unit": "ETB", "delta": 2300, "label": "vs yesterday"}}
+  },
+  {
+    "name": "progress",
+    "props": {"title": "Monthly sales target", "variant": "progress", "format": "currency_etb", "goal": 400000},
+    "data": {"shape": "scalar", "value": {"value": 264800, "unit": "ETB"}}
+  },
+  {
+    "name": "compare",
+    "props": {"title": "Spoiled stock", "variant": "compare", "format": "currency_etb", "good_direction": "down"},
+    "data": {"shape": "scalar", "value": {"value": 1850, "unit": "ETB", "delta": -620, "goal": 2500, "label": "this week vs last week"}}
+  }
+]

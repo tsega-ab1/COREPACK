@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cp://schema/test_report",
+  "title": "CP self-test report",
+  "type": "object",
+  "required": ["overall", "sections"],
+  "additionalProperties": false,
+  "properties": {
+    "overall": {"enum": ["pass", "partial", "fail"]},
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "status", "checks"], "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "status": {"enum": ["ok", "failed"]},
+          "checks": {"type": "array", "items": {"type": "string"}, "description": "What was verified for this section."},
+          "code": {"type": "string"},
+          "reason": {"type": "string"},
+          "alternatives": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}}
+        },
+        "if": {"properties": {"status": {"const": "failed"}}},
+        "then": {"required": ["code", "reason", "alternatives"]}
+      }
+    }
+  }
+}

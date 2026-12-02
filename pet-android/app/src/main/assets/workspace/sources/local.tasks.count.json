@@ -1,0 +1,20 @@
+{
+  "source": "local:tasks.count",
+  "description": "How many tasks on this phone are still open.",
+  "returns": "scalar",
+  "args_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "fields": [],
+  "needs_secrets": [],
+  "side_effects": false,
+  "dry_run_fixture": {
+    "shape": "scalar",
+    "value": {
+      "value": 4,
+      "label": "open tasks"
+    }
+  }
+}

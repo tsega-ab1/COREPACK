@@ -1,0 +1,32 @@
+{
+  "type": "list",
+  "version": 1,
+  "category": "collection",
+  "description": "A vertical list of records with a title, optional subtitle and a status or trailing value. Use for stock, customers, students, animals.",
+  "use_when": ["showing items that need attention", "browsing records from a table or tool result", "ranking things by a value"],
+  "avoid_when": ["items are tasks the user will tick off (use checklist)", "the items need an approve/reject decision (use approval_card)"],
+  "accepts": ["rows"],
+  "fields": {"required": ["title"], "optional": ["subtitle", "status", "trailing"]},
+  "variants": ["plain", "status", "ranked", "compact"],
+  "props_schema": {
+    "type": "object",
+    "required": ["title"],
+    "additionalProperties": false,
+    "properties": {
+      "title": {"type": "string", "maxLength": 40},
+      "variant": {"enum": ["plain", "status", "ranked", "compact"]},
+      "max_items": {"type": "integer", "minimum": 1, "maximum": 20},
+      "empty_text": {"type": "string", "maxLength": 80},
+      "status_rules": {
+        "type": "array",
+        "description": "For the status variant. First matching rule wins. Compares the mapped `status` value.",
+        "items": {
+          "type": "object", "required": ["lt", "tone"], "additionalProperties": false,
+          "properties": {"lt": {"type": "number"}, "tone": {"enum": ["good", "warn", "bad"]}}
+        }
+      }
+    }
+  },
+  "events": [{"id": "open_item", "description": "User tapped a row. Payload: the original row."}],
+  "size": {"min_cols": 1, "max_cols": 2}
+}

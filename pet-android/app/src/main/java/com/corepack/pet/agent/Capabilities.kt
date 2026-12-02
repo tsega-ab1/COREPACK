@@ -15,11 +15,12 @@ enum class Capability(val label: String, val blurb: String, val hue: Hue) {
     LOOKUPS("Weather and facts", "Looks up weather (Open-Meteo) and summaries (Wikipedia); the question is sent to those sites", Hue.VIOLET),
     NUDGES("Nudges", "The pet speaks up by itself, for example when the battery is low", Hue.PEACH),
     SCREEN("Screen eye", "Lets the pet read what is on your screen when you ask. Read-only; needs the Accessibility switch in Android Settings", Hue.PEACH),
+    WORKSPACES("Workspaces", "Plans and builds dashboards for something you run or track, such as a shop or a club. Anything that changes the real world waits for your approval", Hue.MINT),
     REMOTE_TOOLS("Online tools", "Tools that run on your PC through the gateway, such as fetching web pages. What they return comes from outside, so the pet treats it with suspicion", Hue.SKY);
 
     companion object {
         /** What a new install starts with. Online tools stay off until you switch them on, even after allowing tools on the PC. */
-        val defaults: Set<Capability> = entries.toSet() - REMOTE_TOOLS - SCREEN
+        val defaults: Set<Capability> = entries.toSet() - REMOTE_TOOLS - SCREEN - WORKSPACES
 
         fun parse(stored: String?): Set<Capability> {
             if (stored == null) return defaults

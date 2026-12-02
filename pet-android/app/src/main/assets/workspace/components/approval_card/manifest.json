@@ -1,0 +1,28 @@
+{
+  "type": "approval_card",
+  "version": 1,
+  "category": "decision",
+  "description": "Proposals prepared by a manager that the user must Approve, Edit or Reject. Anything that changes the real world goes here.",
+  "use_when": ["posting, sending a message or placing an order", "setting a meeting or payment", "any action with side effects outside the phone"],
+  "avoid_when": ["the information is read-only (use list or text)"],
+  "accepts": ["proposals"],
+  "fields": {"required": [], "optional": []},
+  "variants": ["stack", "single", "compact", "review"],
+  "props_schema": {
+    "type": "object",
+    "required": ["title"],
+    "additionalProperties": false,
+    "properties": {
+      "title": {"type": "string", "maxLength": 40},
+      "variant": {"enum": ["stack", "single", "compact", "review"]},
+      "show_risk": {"type": "boolean"},
+      "empty_text": {"type": "string", "maxLength": 80}
+    }
+  },
+  "events": [
+    {"id": "approve", "description": "Run the proposed action. Payload: {proposal_id}.", "needs_approval": true},
+    {"id": "edit", "description": "Open the proposal for changes, then return it as pending. Payload: {proposal_id, changes}."},
+    {"id": "reject", "description": "Discard the proposal. Payload: {proposal_id, reason?}."}
+  ],
+  "size": {"min_cols": 1, "max_cols": 2}
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cp://schema/request_input",
+  "title": "CP request_input form spec",
+  "description": "What the model sends to ask the user for facts or secrets. The model supplies labels only; values come back through the app, and secrets come back as references.",
+  "type": "object",
+  "required": [
+    "purpose",
+    "fields"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "purpose": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 160,
+      "description": "One line shown at the top of the form: why CP is asking."
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,40}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "kind": {
+            "enum": [
+              "text",
+              "number",
+              "date",
+              "choice",
+              "secret"
+            ]
+          },
+          "help": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Where to find it, e.g. how to create a Telegram bot token."
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "secret_name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,40}$"
+          },
+          "for_source": {
+            "type": "string",
+            "pattern": "^gateway:[a-z0-9_.-]+$",
+            "description": "For secret fields: the one source allowed to use it. The secret is never resolved for any other source."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "secret"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "secret_name",
+                "for_source"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "choice"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "options"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

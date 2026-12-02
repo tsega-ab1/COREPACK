@@ -57,6 +57,7 @@ import com.corepack.pet.OverlayService
 import com.corepack.pet.PetStores
 import com.corepack.pet.PetView
 import com.corepack.pet.agent.Capability
+import com.corepack.pet.workspace.WorkspaceHub
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -128,6 +129,7 @@ fun HomeScreen(tick: Int, connected: Boolean?, onOpen: (Screen, Int) -> Unit, on
     val openTasks = remember(tick) { PetStores.tasks(ctx).list(false).size }
     val notes = remember(tick) { PetStores.notes(ctx).recent(300).size }
     val caps = remember(tick) { PetStores.capabilities(ctx) }
+    val workspaceCount = remember(tick) { WorkspaceHub.store(ctx).list().size }
     val scope = rememberCoroutineScope()
     var petOn by remember(tick) { mutableStateOf(OverlayService.running) }
 
@@ -202,6 +204,18 @@ fun HomeScreen(tick: Int, connected: Boolean?, onOpen: (Screen, Int) -> Unit, on
                             Modifier.weight(1f).fillMaxHeight().enter(4), Tints.Peach, "Tools",
                             "${caps.size} of ${Capability.entries.size} on", 21.sp, null,
                         ) { onOpen(Screen.Tools, 0) }
+                    }
+                    Row(Modifier.fillMaxWidth().height(89.dp), horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                        AbilityCard(
+                            Modifier.weight(1f).fillMaxHeight().enter(5), Tints.Violet, "Knowledge",
+                            "Manage data", 21.sp, null,
+                        ) { onOpen(Screen.Knowledge, 0) }
+                    }
+                    Row(Modifier.fillMaxWidth().height(89.dp), horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                        AbilityCard(
+                            Modifier.weight(1f).fillMaxHeight().enter(5), Tints.Mint, "Workspaces",
+                            if (Capability.WORKSPACES in caps) "$workspaceCount saved" else "Off", 21.sp, null,
+                        ) { onOpen(Screen.Workspaces, 0) }
                     }
                 }
                 AskBar(onAsk, Modifier.padding(horizontal = 21.dp, vertical = 13.dp))

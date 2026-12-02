@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cp://schema/plan",
+  "title": "CP workspace plan",
+  "description": "Produced by the planner stage. The user approves it before anything is built.",
+  "type": "object",
+  "required": [
+    "goal",
+    "domain",
+    "data_needed",
+    "tools",
+    "unknowns",
+    "sections"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 240
+    },
+    "domain": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "data_needed": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "why",
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A source id from the catalog, or null if none fits."
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "required": [
+        "use",
+        "missing"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "use": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "need",
+              "suggestion"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "need": {
+                "type": "string"
+              },
+              "suggestion": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "fact",
+              "secret",
+              "choice"
+            ]
+          },
+          "secret_name": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "for_source": {
+            "type": "string",
+            "pattern": "^gateway:[a-z0-9_.-]+$"
+          }
+        },
+        "if": {
+          "properties": {
+            "kind": {
+              "const": "secret"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "secret_name",
+            "for_source"
+          ]
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "component",
+          "purpose"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "component": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "description": "Real-world actions managers will prepare. Each one waits for Approve, Edit or Reject.",
+      "items": {
+        "type": "object",
+        "required": [
+          "manager",
+          "description"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "manager": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

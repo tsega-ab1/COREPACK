@@ -1,0 +1,25 @@
+{
+  "type": "checklist",
+  "version": 1,
+  "category": "task",
+  "description": "Items the user can tick off, with optional due dates and groups. Use for daily routines, to-dos and preparation lists.",
+  "use_when": ["a routine repeats daily or weekly", "the user must confirm things were done", "tasks belong to named groups such as Morning and Closing"],
+  "avoid_when": ["items are only informational (use list)"],
+  "accepts": ["checklist"],
+  "fields": {"required": [], "optional": []},
+  "variants": ["plain", "grouped", "progress", "compact"],
+  "props_schema": {
+    "type": "object",
+    "required": ["title"],
+    "additionalProperties": false,
+    "properties": {
+      "title": {"type": "string", "maxLength": 40},
+      "variant": {"enum": ["plain", "grouped", "progress", "compact"]},
+      "allow_toggle": {"type": "boolean"},
+      "hide_done": {"type": "boolean"},
+      "empty_text": {"type": "string", "maxLength": 80}
+    }
+  },
+  "events": [{"id": "toggle", "description": "User ticked or unticked an item. Payload: {id, done}."}],
+  "size": {"min_cols": 1, "max_cols": 2}
+}

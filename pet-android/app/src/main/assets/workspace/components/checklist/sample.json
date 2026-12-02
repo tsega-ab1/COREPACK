@@ -1,0 +1,36 @@
+[
+  {
+    "name": "grouped",
+    "props": {"title": "Daily routine", "variant": "grouped", "allow_toggle": true},
+    "data": {"shape": "checklist", "value": {"items": [
+      {"id": "t1", "label": "Open shop and check the weighing scale", "done": true, "group": "Morning"},
+      {"id": "t2", "label": "Refill jars at the front display", "done": true, "group": "Morning"},
+      {"id": "t3", "label": "Call Ato Dawit about the berbere order", "done": false, "due": "2026-11-14", "group": "Midday"},
+      {"id": "t4", "label": "Count the cash drawer and record sales", "done": false, "group": "Closing"}
+    ]}}
+  },
+  {
+    "name": "progress",
+    "props": {"title": "Fasting-season preparation", "variant": "progress", "allow_toggle": true},
+    "data": {"shape": "checklist", "value": {"items": [
+      {"id": "p1", "label": "Order extra shiro and chickpea flour", "done": true},
+      {"id": "p2", "label": "Print the new price list", "done": false, "due": "2026-11-15"},
+      {"id": "p3", "label": "Arrange a bulk discount for churches", "done": false}
+    ]}}
+  },
+  {
+    "name": "compact",
+    "props": {"title": "Today", "variant": "compact", "hide_done": true, "allow_toggle": true},
+    "data": {"shape": "checklist", "value": {"items": [
+      {"id": "c1", "label": "Pay the market association fee", "done": false, "due": "2026-11-13"},
+      {"id": "c2", "label": "Restock paper bags", "done": true}
+    ]}}
+  },
+  {
+    "name": "plain",
+    "props": {"title": "Shopping for the stall", "variant": "plain", "allow_toggle": false, "empty_text": "Nothing to buy."},
+    "data": {"shape": "checklist", "value": {"items": [
+      {"id": "s1", "label": "Two spice grinders", "done": false}
+    ]}}
+  }
+]

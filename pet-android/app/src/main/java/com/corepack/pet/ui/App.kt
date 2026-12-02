@@ -19,7 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
-enum class Screen { Home, Library, Tools }
+enum class Screen { Home, Library, Tools, Knowledge, Workspaces }
 
 /** Home is the solid base. The other screens open from its cards and slide back out. */
 @Composable
@@ -52,6 +52,8 @@ fun PetApp(tick: Int, connected: Boolean?, onAsk: () -> Unit, onConnect: () -> U
                 )
                 Screen.Library -> LibraryScreen(tick, libraryTab) { screen = Screen.Home }
                 Screen.Tools -> ToolsScreen(tick) { screen = Screen.Home }
+                Screen.Workspaces -> WorkspacesScreen(tick) { screen = Screen.Home }
+                Screen.Knowledge -> KnowledgeScreen(tick) { screen = Screen.Home }
             }
         }
     }

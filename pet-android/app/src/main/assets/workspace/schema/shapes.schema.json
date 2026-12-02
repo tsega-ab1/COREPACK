@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cp://schema/shapes",
+  "title": "CP data payload",
+  "description": "Every data source returns one of these shapes. Components declare which shapes they accept.",
+  "oneOf": [
+    {
+      "type": "object", "required": ["shape", "value"], "additionalProperties": false,
+      "properties": {
+        "shape": {"const": "scalar"},
+        "value": {
+          "type": "object", "required": ["value"], "additionalProperties": false,
+          "properties": {
+            "value": {"type": "number"},
+            "unit": {"type": "string"},
+            "label": {"type": "string"},
+            "delta": {"type": "number", "description": "Change vs previous period, same unit as value"},
+            "goal": {"type": "number"}
+          }
+        }
+      }
+    },
+    {
+      "type": "object", "required": ["shape", "value"], "additionalProperties": false,
+      "properties": {
+        "shape": {"const": "series"},
+        "value": {
+          "type": "object", "required": ["points"], "additionalProperties": false,
+          "properties": {
+            "unit": {"type": "string"},
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "object", "required": ["x", "y"], "additionalProperties": false,
+                "properties": {"x": {"type": ["string", "number"]}, "y": {"type": "number"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object", "required": ["shape", "value"], "additionalProperties": false,
+      "properties": {
+        "shape": {"const": "rows"},
+        "value": {
+          "type": "object", "required": ["items"], "additionalProperties": false,
+          "properties": {"items": {"type": "array", "items": {"type": "object"}}}
+        }
+      }
+    },
+    {
+      "type": "object", "required": ["shape", "value"], "additionalProperties": false,
+      "properties": {
+        "shape": {"const": "checklist"},
+        "value": {
+          "type": "object", "required": ["items"], "additionalProperties": false,
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object", "required": ["id", "label", "done"], "additionalProperties": false,
+                "properties": {
+                  "id": {"type": "string"}, "label": {"type": "string"}, "done": {"type": "boolean"},
+                  "due": {"type": "string"}, "group": {"type": "string"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object", "required": ["shape", "value"], "additionalProperties": false,
+      "properties": {
+        "shape": {"const": "events"},
+        "value": {
+          "type": "object", "required": ["items"], "additionalProperties": false,
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object", "required": ["title", "start"], "additionalProperties": false,
+                "properties": {"title": {"type": "string"}, "start": {"type": "string"}, "end": {"type": "string"}, "place": {"type": "string"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object", "required": ["shape", "value"], "additionalProperties": false,
+      "properties": {"shape": {"const": "text"}, "value": {"type": "object", "required": ["markdown"], "properties": {"markdown": {"type": "string"}}, "additionalProperties": false}}
+    },
+    {
+      "type": "object", "required": ["shape", "value"], "additionalProperties": false,
+      "properties": {
+        "shape": {"const": "proposals"},
+        "value": {
+          "type": "object", "required": ["items"], "additionalProperties": false,
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object", "required": ["id", "manager", "title", "body", "action"], "additionalProperties": false,
+                "properties": {
+                  "id": {"type": "string"},
+                  "manager": {"type": "string"},
+                  "title": {"type": "string"},
+                  "body": {"type": "string"},
+                  "risk": {"enum": ["low", "medium", "high"]},
+                  "action": {
+                    "type": "object", "required": ["tool", "summary"], "additionalProperties": false,
+                    "properties": {"tool": {"type": "string"}, "summary": {"type": "string"}, "args": {"type": "object"}}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "name": "stack",
+    "props": {"title": "Needs your decision", "variant": "stack", "show_risk": true, "empty_text": "Nothing waiting for you."},
+    "data": {"shape": "proposals", "value": {"items": [
+      {
+        "id": "pr_101", "manager": "Business", "risk": "medium",
+        "title": "Reorder 20 kg berbere",
+        "body": "Stock is down to 2 kg and you sell about 5 kg a week. Ato Dawit quoted 1,100 ETB per kg last time.",
+        "action": {"tool": "messaging.send", "summary": "Send an order message to Ato Dawit", "args": {"to": "Ato Dawit", "text": "Selam Ato Dawit, I would like 20 kg of berbere for Thursday. Please confirm the price."}}
+      },
+      {
+        "id": "pr_102", "manager": "Social media", "risk": "low",
+        "title": "Post the fasting-season offer",
+        "body": "A short Telegram post announcing 10% off shiro and chickpea flour until Sunday.",
+        "action": {"tool": "telegram.post", "summary": "Post to the shop channel", "args": {"channel": "merkato_spice", "text": "Fasting-season offer: 10% off shiro and chickpea flour until Sunday."}}
+      }
+    ]}}
+  },
+  {
+    "name": "single",
+    "props": {"title": "Supplier meeting", "variant": "single", "show_risk": false},
+    "data": {"shape": "proposals", "value": {"items": [
+      {
+        "id": "pr_103", "manager": "Scheduling",
+        "title": "Meet Ato Dawit on Friday at 10:00",
+        "body": "Agree the new price list before the holiday rush.",
+        "action": {"tool": "calendar.create", "summary": "Add the meeting to your calendar", "args": {"title": "Supplier meeting: Ato Dawit", "start": "2026-11-20T10:00"}}
+      }
+    ]}}
+  },
+  {
+    "name": "compact",
+    "props": {"title": "Pending", "variant": "compact", "show_risk": true},
+    "data": {"shape": "proposals", "value": {"items": [
+      {"id": "pr_104", "manager": "Reports", "risk": "low", "title": "Send the weekly report to the owner", "body": "Sales, stock and spoilage summary for 9 to 15 November.", "action": {"tool": "email.send", "summary": "Email the weekly report"}}
+    ]}}
+  },
+  {
+    "name": "review",
+    "props": {"title": "Review before sending", "variant": "review", "show_risk": true},
+    "data": {"shape": "proposals", "value": {"items": [
+      {"id": "pr_105", "manager": "Business", "risk": "high", "title": "Pay 42,000 ETB to Ato Dawit", "body": "Invoice 0387 for the October delivery of 38 kg of spices.", "action": {"tool": "payments.transfer", "summary": "Transfer 42,000 ETB through mobile banking", "args": {"amount": 42000, "currency": "ETB", "to": "Ato Dawit"}}}
+    ]}}
+  }
+]
