@@ -12,3 +12,8 @@ deploy/.env
 *.jks
 *.keystore
 local.properties
+hardware/carrier/*-backups/
+hardware/carrier/*.lck
+hardware/carrier/fp-info-cache
+hardware/carrier/*.kicad_prl
+hardware/carrier/3d_lib/hailo8_m.2_key_m_2242_et_m2b_3d_model_2.1.STEP
