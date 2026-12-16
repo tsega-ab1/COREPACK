@@ -1,0 +1,1 @@
+Based on https://github.com/piecol/cm5_minima_rev3 at commit 6d77314dbbc26c8f5735add30ccb0588816cb71a, CERN-OHL-S-2.0
