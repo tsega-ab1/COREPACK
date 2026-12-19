@@ -915,14 +915,6 @@
       "CM5"
     ],
     [
-      "6f7bbb61-5128-4260-b2f7-4ae929abd2cd",
-      "Ethernet"
-    ],
-    [
-      "29e14cfc-43e7-41fe-875d-98b3ba239812",
-      "HDMI"
-    ],
-    [
       "4ce4cfa7-ba20-49b9-8014-333351d4c7f7",
       "IO"
     ],
@@ -933,10 +925,6 @@
     [
       "dfcad93f-237c-447f-97c6-9ae1ae372fa5",
       "PCIe-M2"
-    ],
-    [
-      "dfe055fd-896e-497d-b242-c071b2f18dd1",
-      "DSI_CSI"
     ]
   ],
   "text_variables": {}

@@ -4124,7 +4124,7 @@
 			(uuid "56579fe9-75dd-4276-8073-075195a9d535")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0606")
 					(unit 1)
@@ -4190,7 +4190,7 @@
 			(uuid "b96daa06-cb37-48be-aaee-26a7c58a80af")
 		)
 		(instances
-			(project "CM5_MINIMA_2"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0505")
 					(unit 1)
@@ -4256,7 +4256,7 @@
 			(uuid "9962decc-2c1c-4fdd-b94f-3c722f3b4aa1")
 		)
 		(instances
-			(project "CM5_MINIMA_2"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0509")
 					(unit 1)
@@ -4322,7 +4322,7 @@
 			(uuid "76e4e6ab-ca47-4359-bfec-2524bc9af17a")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0601")
 					(unit 1)
@@ -4410,7 +4410,7 @@
 			(uuid "a390b606-a228-4638-8c9f-554295474300")
 		)
 		(instances
-			(project ""
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "SW501")
 					(unit 1)
@@ -4600,7 +4600,7 @@
 			(uuid "cc82ee26-757d-44cb-bd4c-9ea8ec95cb33")
 		)
 		(instances
-			(project "CM5_MINIMA_2"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0515")
 					(unit 1)
@@ -4666,7 +4666,7 @@
 			(uuid "c52c8819-b7be-4888-abd4-4e7840dd3ae2")
 		)
 		(instances
-			(project "CM5_MINIMA_2"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0516")
 					(unit 1)
@@ -4745,7 +4745,7 @@
 			(uuid "3d6c8f72-935f-4764-87bf-8fd61c752478")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "J502")
 					(unit 1)
@@ -4812,7 +4812,7 @@
 			(uuid "17dddd28-0bbd-484f-a68e-50e2dc3ea401")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "R501")
 					(unit 1)
@@ -4927,7 +4927,7 @@
 			(uuid "14f80c9a-627e-4a6c-8c0c-bc5b320e2033")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "C601")
 					(unit 1)
@@ -4993,7 +4993,7 @@
 			(uuid "1f57ac62-b9ac-4c4a-abaa-797088878347")
 		)
 		(instances
-			(project "CM5_MINIMA_2"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0507")
 					(unit 1)
@@ -5260,7 +5260,7 @@
 			(uuid "dc253e5a-e361-42f4-b8db-c592f4326831")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "R502")
 					(unit 1)
@@ -5326,7 +5326,7 @@
 			(uuid "2773a4bd-8f8d-4426-983c-92d079461c54")
 		)
 		(instances
-			(project "CM5_MINIMA_2"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0508")
 					(unit 1)
@@ -5391,7 +5391,7 @@
 			(uuid "3ec1b52a-41f1-44d9-9e99-8a276377b098")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0610")
 					(unit 1)
@@ -5488,7 +5488,7 @@
 			(uuid "fc69be36-643b-4c60-8c86-53f2fd075fad")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "R606")
 					(unit 1)
@@ -5554,7 +5554,7 @@
 			(uuid "69839bfd-28e4-4331-8a36-625ad46490a1")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0511")
 					(unit 1)
@@ -5687,7 +5687,7 @@
 			(uuid "b2808b20-6bd8-4549-9a30-b1527b07a173")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0602")
 					(unit 1)
@@ -5775,7 +5775,7 @@
 			(uuid "98cfc290-2fa7-45bd-b76e-51e67ebcaa5f")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "R601")
 					(unit 1)
@@ -5881,7 +5881,7 @@
 			(uuid "28438945-ad48-4a1f-8eee-c5300c50039c")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "D606")
 					(unit 1)
@@ -5947,7 +5947,7 @@
 			(uuid "31b2bb85-6523-4c0a-8782-6552b4043db5")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0607")
 					(unit 1)
@@ -6164,7 +6164,7 @@
 			(uuid "6b38ddc4-266d-49c8-9ef6-bfb87d9d4676")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "J601")
 					(unit 1)
@@ -6229,7 +6229,7 @@
 			(uuid "64c484fa-7b8b-4417-bf5d-8b7f68ac5de3")
 		)
 		(instances
-			(project "CM5_MINIMA_2"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0510")
 					(unit 1)
@@ -6295,7 +6295,7 @@
 			(uuid "4e3dbace-54b4-43d7-9303-dbdb9969972f")
 		)
 		(instances
-			(project "CM5_MINIMA_2"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0520")
 					(unit 1)
@@ -6464,7 +6464,7 @@
 			(uuid "87b0f5b5-7553-4f10-99e2-77b16211865c")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "D502")
 					(unit 1)
@@ -6561,7 +6561,7 @@
 			(uuid "320b2bd8-dc9c-472f-892a-45c4d82b1b8e")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "R605")
 					(unit 1)
@@ -6628,7 +6628,7 @@
 			(uuid "11d13db0-2cdf-4652-bce4-c2e68760a9de")
 		)
 		(instances
-			(project "CM5_MINIMA_2"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0506")
 					(unit 1)
@@ -6725,7 +6725,7 @@
 			(uuid "f688861d-71e1-4884-8416-fd4abbe81c3a")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "U602")
 					(unit 1)
@@ -6790,7 +6790,7 @@
 			(uuid "3acc5704-baf3-44e0-ae62-3df524f2d280")
 		)
 		(instances
-			(project "CM5_MINIMA_2"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0517")
 					(unit 1)
@@ -6887,7 +6887,7 @@
 			(uuid "71bdedf1-91ee-48b3-bf5f-c57a6218d383")
 		)
 		(instances
-			(project "CM5_MINIMA_2"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "J503")
 					(unit 1)
@@ -6953,7 +6953,7 @@
 			(uuid "83974616-b7ca-4b51-b1ba-dec43d35c4ff")
 		)
 		(instances
-			(project "CM5_MINIMA_2"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0514")
 					(unit 1)
@@ -7032,7 +7032,7 @@
 			(uuid "aa7d9da3-9d57-42fb-828d-d328d41e02a1")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "SW601")
 					(unit 1)
@@ -7204,7 +7204,7 @@
 			(uuid "fc736258-2ff7-4fcd-b884-0aa94a738787")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "D605")
 					(unit 1)
@@ -7315,7 +7315,7 @@
 			(uuid "e6aa2771-9ce1-474e-8c03-a94e4373a5bd")
 		)
 		(instances
-			(project ""
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "U1")
 					(unit 1)
@@ -7381,7 +7381,7 @@
 			(uuid "739518c6-3a7c-48fc-be2b-429bbd83ee7a")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f/4ce4cfa7-ba20-49b9-8014-333351d4c7f7"
 					(reference "#PWR0513")
 					(unit 1)

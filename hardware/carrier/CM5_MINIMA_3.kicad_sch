@@ -3328,16 +3328,6 @@
 		)
 		(uuid "33c7e725-77a7-4fcf-82a5-4b8b59900c00")
 	)
-	(wire
-		(pts
-			(xy 173.99 109.22) (xy 214.63 109.22)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "369131b4-eefe-4211-ac1a-8f0a524e6c07")
-	)
 	(bus
 		(pts
 			(xy 102.87 137.16) (xy 123.19 137.16)
@@ -3568,16 +3558,6 @@
 		)
 		(uuid "82cf021c-1a46-4802-b863-ad7acfb019fe")
 	)
-	(bus
-		(pts
-			(xy 173.99 105.41) (xy 214.63 105.41)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "89af69e3-1b66-4139-9f71-705a3cadc8ef")
-	)
 	(wire
 		(pts
 			(xy 173.99 82.55) (xy 214.63 82.55)
@@ -3587,26 +3567,6 @@
 			(type default)
 		)
 		(uuid "89ec1f65-9045-47c2-958d-bf25ecdb75c8")
-	)
-	(wire
-		(pts
-			(xy 173.99 111.76) (xy 214.63 111.76)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8e135c24-73db-4861-97d3-cea7df7b117e")
-	)
-	(bus
-		(pts
-			(xy 173.99 154.94) (xy 214.63 154.94)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8e16f584-520a-4426-bb83-d7f273aba9fc")
 	)
 	(wire
 		(pts
@@ -3780,16 +3740,6 @@
 	)
 	(wire
 		(pts
-			(xy 173.99 118.11) (xy 214.63 118.11)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c56e0a33-ee80-4312-a432-9cbb987b5ed7")
-	)
-	(wire
-		(pts
 			(xy 123.19 156.21) (xy 114.3 156.21)
 		)
 		(stroke
@@ -3820,16 +3770,6 @@
 	)
 	(wire
 		(pts
-			(xy 102.87 115.57) (xy 123.19 115.57)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ce613138-420b-4d5f-87d9-e66e84742db8")
-	)
-	(wire
-		(pts
 			(xy 50.8 67.31) (xy 59.69 67.31)
 		)
 		(stroke
@@ -3857,16 +3797,6 @@
 			(type default)
 		)
 		(uuid "d3d25f43-ee10-4be3-b3a1-1a6bc9c9b0b8")
-	)
-	(bus
-		(pts
-			(xy 102.87 109.22) (xy 123.19 109.22)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d5031e9e-ce7a-4c3c-868c-33a0b341196f")
 	)
 	(wire
 		(pts
@@ -3977,26 +3907,6 @@
 			(type default)
 		)
 		(uuid "ea258236-2cf7-4a18-9e20-0b1a69e202bb")
-	)
-	(wire
-		(pts
-			(xy 102.87 118.11) (xy 123.19 118.11)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ea37f1b1-2d84-4fc6-8e1a-a0904c2f9e2e")
-	)
-	(wire
-		(pts
-			(xy 173.99 115.57) (xy 214.63 115.57)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ea8a28c3-72b5-4f5d-9ce6-7ab63c3af383")
 	)
 	(wire
 		(pts
@@ -4197,7 +4107,7 @@
 			(uuid "66ea2e19-ee61-4909-8298-a8c8c7a16571")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#PWR0119")
 					(unit 1)
@@ -4263,7 +4173,7 @@
 			(uuid "8ee1d8b3-7eb8-41bc-a58b-e66ca549e1db")
 		)
 		(instances
-			(project ""
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#PWR0107")
 					(unit 1)
@@ -4330,7 +4240,7 @@
 			(uuid "4427244a-4686-4876-9d19-fd969f0ba018")
 		)
 		(instances
-			(project ""
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "TP101")
 					(unit 1)
@@ -4397,7 +4307,7 @@
 			(uuid "6245a0ca-7e1a-4604-b822-4e05f44ded4c")
 		)
 		(instances
-			(project ""
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "TP104")
 					(unit 1)
@@ -4462,7 +4372,7 @@
 			(uuid "c9ff6c97-5d23-4db1-ab78-784f47c51397")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#PWR0118")
 					(unit 1)
@@ -4529,7 +4439,7 @@
 			(uuid "f8ae034a-fca5-4d79-8c41-14685e359d3b")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "TP105")
 					(unit 1)
@@ -4595,7 +4505,7 @@
 			(uuid "2763330d-9057-41b6-ba1d-1272b54518b0")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#PWR0112")
 					(unit 1)
@@ -4661,7 +4571,7 @@
 			(uuid "d608e7f9-c4e5-49c4-a165-a012e34ce058")
 		)
 		(instances
-			(project "CM5_MINIMA_2"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#PWR0104")
 					(unit 1)
@@ -4757,7 +4667,7 @@
 			(uuid "fbfd78b5-431d-484b-aa9e-04d5eb214b3b")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "R104")
 					(unit 1)
@@ -4823,7 +4733,7 @@
 			(uuid "675be8ae-ac19-45ba-a1e0-9cad2e50acae")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#PWR0109")
 					(unit 1)
@@ -4958,7 +4868,7 @@
 			(uuid "191a5d38-8836-4967-9044-66e68389786a")
 		)
 		(instances
-			(project ""
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#FLG0102")
 					(unit 1)
@@ -5092,7 +5002,7 @@
 			(uuid "cb1ae3cd-e8e7-472d-a4a1-1a0f06b1f4f8")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#PWR0120")
 					(unit 1)
@@ -5227,7 +5137,7 @@
 			(uuid "3242c169-7717-4a54-bdf4-eee35201e886")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "TP106")
 					(unit 1)
@@ -5294,7 +5204,7 @@
 			(uuid "85df50e5-710b-4937-aae3-b4552671fc24")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "TP102")
 					(unit 1)
@@ -5429,7 +5339,7 @@
 			(uuid "4a2e2cf6-219d-4fb8-b910-86748ede2e1b")
 		)
 		(instances
-			(project ""
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#FLG0101")
 					(unit 1)
@@ -5499,7 +5409,7 @@
 			(uuid "7f9d8a6d-915a-4394-9c8f-1645965fd3f2")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "R103")
 					(unit 1)
@@ -5630,7 +5540,7 @@
 			(uuid "f54ff595-f9ea-46aa-afc6-9f847309feba")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#PWR0102")
 					(unit 1)
@@ -5753,7 +5663,7 @@
 			(uuid "8afe4828-a551-4399-bdfa-0742ffb5213d")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "C101")
 					(unit 1)
@@ -5820,7 +5730,7 @@
 			(uuid "db97647d-be98-427f-90f8-0395a6a811a4")
 		)
 		(instances
-			(project ""
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "TP103")
 					(unit 1)
@@ -5888,7 +5798,7 @@
 			(uuid "ae388676-892f-4ac2-bb82-fc2b00716599")
 		)
 		(instances
-			(project ""
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "H101")
 					(unit 1)
@@ -6011,7 +5921,7 @@
 			(uuid "46746e9d-1186-4d7b-b606-8fe0347c75e2")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "C102")
 					(unit 1)
@@ -6210,7 +6120,7 @@
 			(uuid "f77ae50e-aac5-4bb7-b4c9-926159a51888")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#PWR0111")
 					(unit 1)
@@ -6275,7 +6185,7 @@
 			(uuid "17929f61-c270-47b2-88db-c12616b17d94")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#PWR0117")
 					(unit 1)
@@ -6341,7 +6251,7 @@
 			(uuid "c6f7119b-41d6-432f-b2bc-2ba0cd1cde2f")
 		)
 		(instances
-			(project "CM5_MINIMA_2"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#PWR0106")
 					(unit 1)
@@ -6490,7 +6400,7 @@
 			(uuid "2b974143-f2ec-4fd0-9fbb-ba6853f4e37e")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "J101")
 					(unit 1)
@@ -6555,7 +6465,7 @@
 			(uuid "532b5200-73f9-4db2-aa75-8687d3c78b70")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#PWR0101")
 					(unit 1)
@@ -6651,7 +6561,7 @@
 			(uuid "999345e5-0a93-4674-a98c-ccd9f82472c5")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "R101")
 					(unit 1)
@@ -6737,7 +6647,7 @@
 			(uuid "e3bfd07b-2fc1-4b0b-b7ae-ddb9dd2b1907")
 		)
 		(instances
-			(project ""
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "SW101")
 					(unit 1)
@@ -6810,7 +6720,7 @@
 			(uuid "6803841d-d437-4527-86af-6a33a214f154")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "D101")
 					(unit 1)
@@ -6876,7 +6786,7 @@
 			(uuid "d60f3a36-a726-4fb9-9e6e-9ea1123c3fcc")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#PWR0113")
 					(unit 1)
@@ -7007,7 +6917,7 @@
 			(uuid "d8b0d516-563c-450b-b08e-0f0e3f8e2625")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#PWR0114")
 					(unit 1)
@@ -7072,7 +6982,7 @@
 			(uuid "bd5eaad8-8074-4b09-870b-18bbeaba939d")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "#PWR0103")
 					(unit 1)
@@ -7196,7 +7106,7 @@
 			(uuid "87e1ad2f-d35a-4ac8-8b47-960e25fe1157")
 		)
 		(instances
-			(project "CM5_CB"
+			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(reference "R102")
 					(unit 1)
@@ -7265,61 +7175,6 @@
 			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(page "7")
-				)
-			)
-		)
-	)
-	(sheet
-		(at 214.63 150.495)
-		(size 20.32 8.255)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0.0000)
-		)
-		(uuid "29e14cfc-43e7-41fe-875d-98b3ba239812")
-		(property "Sheetname" "HDMI"
-			(at 214.63 149.7834 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.254)
-					(bold yes)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "HDMI.kicad_sch"
-			(at 214.63 159.3346 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-				(hide yes)
-			)
-		)
-		(pin "HDMI_C{HDMI}" output
-			(at 214.63 154.94 180)
-			(uuid "ce025dcc-8ec1-48d3-af4b-d8f60147bfd2")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(instances
-			(project "CM5_MINIMA_3"
-				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
-					(page "5")
 				)
 			)
 		)
@@ -7401,36 +7256,6 @@
 				(justify right)
 			)
 		)
-		(pin "SCL0" output
-			(at 173.99 118.11 0)
-			(uuid "646f20a3-c774-4724-966f-93efd7aa391b")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "SDA0" bidirectional
-			(at 173.99 115.57 0)
-			(uuid "ce7c51f3-f0e2-443c-b54e-c55480bae27b")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "ETH_PI{ETH}" bidirectional
-			(at 123.19 109.22 180)
-			(uuid "f1410c91-9c97-4be5-bbe1-c3ac5c473fa7")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "EEPROM_nWP" input
 			(at 123.19 156.21 180)
 			(uuid "505bf688-3cd2-4739-9e0d-fd370e5a4609")
@@ -7444,26 +7269,6 @@
 		(pin "GLOBAL_EN" input
 			(at 173.99 49.53 0)
 			(uuid "c580a638-9955-45b9-843c-11a2af7f2bef")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "nLED_SPEED_100_1000" output
-			(at 123.19 118.11 180)
-			(uuid "5e10eb82-4006-4805-bf0d-801690b550c0")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "HDMI_PI{HDMI}" input
-			(at 173.99 154.94 0)
-			(uuid "f75ef555-6a85-4d27-9bff-58d0f7e69146")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7551,16 +7356,6 @@
 				(justify left)
 			)
 		)
-		(pin "ETH_nLED_ACTIVITY" output
-			(at 123.19 115.57 180)
-			(uuid "93bdc171-c521-4322-8efe-3923fe17f5ed")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "VBUS_EN" output
 			(at 123.19 134.62 180)
 			(uuid "b3247a6d-a70b-4a3c-b81b-0aa886ce7626")
@@ -7584,36 +7379,6 @@
 		(pin "PCIE_PI{PCIE}" input
 			(at 173.99 133.35 0)
 			(uuid "8f8f35c2-51b3-44c1-9937-c6f3b0f24477")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "DPHY0_P{DPHY}" input
-			(at 173.99 105.41 0)
-			(uuid "02e176fc-914f-4d69-aa69-9a32cf2be5df")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "CAM_GPIO0" input
-			(at 173.99 109.22 0)
-			(uuid "d5b95b34-317e-4731-a63e-a172ef207e67")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "CAM_GPIO1" input
-			(at 173.99 111.76 0)
-			(uuid "a100f4cd-df49-4748-b36a-94c63a410564")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7955,81 +7720,6 @@
 		)
 	)
 	(sheet
-		(at 77.47 104.14)
-		(size 25.4 17.145)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0.0000)
-		)
-		(uuid "6f7bbb61-5128-4260-b2f7-4ae929abd2cd")
-		(property "Sheetname" "Ethernet"
-			(at 77.47 103.4284 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.254)
-					(bold yes)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "Ethernet.kicad_sch"
-			(at 77.47 121.8696 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-				(hide yes)
-			)
-		)
-		(pin "ETH_C{ETH}" bidirectional
-			(at 102.87 109.22 0)
-			(uuid "29922a85-623e-4d12-ab88-ef5f0414fefe")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "nLED_Y" input
-			(at 102.87 118.11 0)
-			(uuid "16667222-0d15-4de4-929f-7f4c9494e912")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "nLED_G" input
-			(at 102.87 115.57 0)
-			(uuid "c2e1efa5-f002-497c-8159-57f9427bf43d")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(instances
-			(project "CM5_MINIMA_3"
-				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
-					(page "4")
-				)
-			)
-		)
-	)
-	(sheet
 		(at 214.63 128.905)
 		(size 20.955 13.335)
 		(exclude_from_sim no)
@@ -8078,99 +7768,6 @@
 			(project "CM5_MINIMA_3"
 				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
 					(page "7")
-				)
-			)
-		)
-	)
-	(sheet
-		(at 214.63 102.235)
-		(size 20.955 17.78)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0.0000)
-		)
-		(uuid "dfe055fd-896e-497d-b242-c071b2f18dd1")
-		(property "Sheetname" "DSI_CSI"
-			(at 214.63 101.5234 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "DSI_CSI.kicad_sch"
-			(at 214.63 120.5996 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-				(hide yes)
-			)
-		)
-		(pin "SCL" input
-			(at 214.63 118.11 180)
-			(uuid "03848ee0-8cc6-4974-a90b-c151dbe7ecf7")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "SDA" input
-			(at 214.63 115.57 180)
-			(uuid "a1cb4e43-8cc1-408e-9c82-68325c1e16ac")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "DPHY0_C{DPHY}" bidirectional
-			(at 214.63 105.41 180)
-			(uuid "95667cc5-4e5c-4cb0-9c92-9767ed0b2cba")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "CAM_GPIO0" output
-			(at 214.63 109.22 180)
-			(uuid "f416bb3d-52c2-48a4-b366-814890feaf19")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "CAM_GPIO1" output
-			(at 214.63 111.76 180)
-			(uuid "b054e02d-7535-4c9b-b398-d8ac1dfce0c6")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(instances
-			(project "CM5_MINIMA_3"
-				(path "/b33e81d6-18a9-4b9d-a239-76a7c253462f"
-					(page "8")
 				)
 			)
 		)
