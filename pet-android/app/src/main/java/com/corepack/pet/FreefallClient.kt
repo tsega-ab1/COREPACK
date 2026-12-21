@@ -1,0 +1,158 @@
+package com.corepack.pet
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import okio.ByteString.Companion.toByteString
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.nio.ByteBuffer
+import java.security.SecureRandom
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
+
+/** Dry-run client for `freefall serve`: sends the screen and a task, shows each planned step. It never taps. */
+object FreefallClient {
+    val log = StringBuilder()
+    @Volatile var onLog: (() -> Unit)? = null
+    private val main = Handler(Looper.getMainLooper())
+    private val http = OkHttpClient()
+    private var socket: WebSocket? = null
+    private var seq = 0
+
+    private fun now() = SystemClock.elapsedRealtime() / 1000.0
+
+    private fun say(line: String) {
+        main.post { log.appendLine(line); onLog?.invoke() }
+    }
+
+    private fun hmac(token: String, text: String): String {
+        val m = Mac.getInstance("HmacSHA256")
+        m.init(SecretKeySpec(token.toByteArray(), "HmacSHA256"))
+        return m.doFinal(text.toByteArray()).joinToString("") { "%02x".format(it) }
+    }
+
+    fun stop() {
+        main.removeCallbacksAndMessages(TICK)
+        socket?.close(1000, "stopped")
+        socket = null
+    }
+
+    fun run(task: String, token: String) {
+        stop()
+        log.clear()
+        seq = 0
+        say("Connecting...")
+        val nonce = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+        val request = Request.Builder().url("ws://127.0.0.1:8765/v1/session").build()
+        socket = http.newWebSocket(request, object : WebSocketListener() {
+            override fun onOpen(webSocket: WebSocket, response: Response) {
+                val data = JSONObject()
+                    .put("mode", "dry-run")
+                    .put("modes", JSONArray().put("dry-run"))
+                    .put("displays", JSONArray().put(JSONObject().put("id", 1)))
+                    // Freefall has no "android" yet. Harmless in dry-run.
+                    .put("platform", "linux")
+                    .put("app_notes", false)
+                    .put("owner_nonce", nonce)
+                    .put("owner_proof", hmac(token, "freefall owner app\n$nonce"))
+                send(webSocket, "session.create", data)
+            }
+
+            override fun onMessage(webSocket: WebSocket, text: String) {
+                if (webSocket !== socket) return
+                val event = JSONObject(text)
+                val data = event.getJSONObject("data")
+                when (val type = event.getString("type")) {
+                    "session.created" -> {
+                        // The server must prove it holds the token too, before it sees the screen.
+                        if (data.optString("owner_proof") != hmac(token, "freefall owner brain\n$nonce")) {
+                            say("Stopped: the server did not prove it knows the token.")
+                            stop()
+                            return
+                        }
+                        if (!sendFrame(webSocket)) return
+                        send(webSocket, "input.text.append", JSONObject().put("text", task))
+                        tick(webSocket)
+                        say("Task sent (dry-run).")
+                    }
+                    "computer.commands" -> {
+                        val commands = data.getJSONArray("cmds")
+                        val results = JSONArray()
+                        for (i in 0 until commands.length()) {
+                            val c = commands.getJSONObject(i)
+                            say("Would do: ${c.getString("line")}")
+                            results.put(JSONObject().put("cmd_id", c.getString("cmd_id")).put("ok", true).put("at", now()))
+                        }
+                        send(webSocket, "computer.command.results", JSONObject().put("results", results))
+                    }
+                    "confirm.request" -> {
+                        say("Asked for approval: refused in dry-run.")
+                        send(webSocket, "confirm.reply",
+                            JSONObject().put("confirm_id", data.getString("confirm_id")).put("approved", false))
+                    }
+                    else -> say("$type $data".take(300))
+                }
+            }
+
+            override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                if (webSocket === socket) { say("Closed: $reason"); stop() }
+            }
+
+            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                if (webSocket === socket) { say("Connection failed: ${t.message}"); stop() }
+            }
+        })
+    }
+
+    private fun send(ws: WebSocket, type: String, data: JSONObject) {
+        ws.send(JSONObject().put("type", type).put("data", data).toString())
+    }
+
+    /** A fresh frame each second, for two minutes at most. */
+    private fun tick(ws: WebSocket, left: Int = 120) {
+        main.postAtTime({
+            if (ws === socket && left > 0 && sendFrame(ws)) tick(ws, left - 1) else if (ws === socket) stop()
+        }, TICK, SystemClock.uptimeMillis() + 1000)
+    }
+
+    /** Draws the filtered screen text where it sits. No real pixels leave the phone. */
+    private fun sendFrame(ws: WebSocket): Boolean {
+        val screen = ScreenService.instance?.readScreen() ?: "error: turn on the screen eye in Accessibility"
+        if (screen.startsWith("error:")) {
+            say(screen)
+            stop()
+            return false
+        }
+        val size = Regex("Screen: (\\d+)x(\\d+)").find(screen)!!
+        val (w, h) = size.destructured
+        val scale = 0.5f
+        val bitmap = Bitmap.createBitmap((w.toInt() * scale).toInt(), (h.toInt() * scale).toInt(), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap).apply { drawColor(Color.WHITE) }
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 14f; color = Color.BLACK }
+        for (line in screen.lines()) {
+            val at = Regex("^(.*) @(-?\\d+),(-?\\d+)$").find(line) ?: continue
+            val (label, x, y) = at.destructured
+            canvas.drawText(label, maxOf(0f, x.toInt() * scale - paint.measureText(label) / 2), y.toInt() * scale, paint)
+        }
+        val jpeg = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray()
+        bitmap.recycle()
+        val number = ++seq
+        val packet = ByteBuffer.allocate(13 + jpeg.size).put(1).putDouble(now()).putInt(number).put(jpeg).array()
+        ws.send(packet.toByteString())
+        send(ws, "media.frame.meta", JSONObject().put("seq", number).put("display", 1).put("scale", scale.toDouble()))
+        return true
+    }
+
+    private val TICK = Any()
+}

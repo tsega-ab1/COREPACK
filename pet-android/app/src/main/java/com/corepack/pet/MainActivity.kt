@@ -124,6 +124,7 @@ class MainActivity : Activity() {
                 status.text = "Pet started. Drag it anywhere, tap it to chat."
             }
         })
+        col.addView(button("Freefall dry-run") { startActivity(android.content.Intent(this, FreefallActivity::class.java)) })
         col.addView(button("Stop the pet") {
             startService(Intent(this, OverlayService::class.java).setAction(OverlayService.ACTION_STOP))
             status.text = "Pet stopped."

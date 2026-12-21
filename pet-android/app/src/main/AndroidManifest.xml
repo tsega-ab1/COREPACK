@@ -66,6 +66,11 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".FreefallActivity"
+            android:exported="false"
+            android:label="Freefall dry-run" />
+
         <receiver
             android:name=".ReminderReceiver"
             android:exported="false" />
