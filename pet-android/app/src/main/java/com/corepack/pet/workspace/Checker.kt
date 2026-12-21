@@ -43,7 +43,7 @@ object DashboardChecker {
 
             if (srcId.startsWith("static:")) {
                 if (data["inline"] == null) {
-                    problems += Problem(sid, "static_without_inline", "static sources need an 'inline' payload")
+                    problems += Problem(sid, "static_without_inline", "$srcId is a static source, so data needs an \"inline\" payload in one of the data_shapes from workspace_catalog, for example {\"shape\":\"rows\",\"value\":{\"items\":[...]}}")
                 } else {
                     val errs = SchemaLite.validate(contract.shapesSchema, inline)
                     errs.forEach { problems += Problem(sid, "bad_inline", it) }

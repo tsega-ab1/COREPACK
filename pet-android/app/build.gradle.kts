@@ -22,6 +22,11 @@ android {
         buildConfigField("String", "DEFAULT_GATEWAY_URL", "\"$gatewayUrl\"")
         buildConfigField("String", "DEFAULT_INVITE", "\"$inviteCode\"")
     }
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".dev"
+        }
+    }
     buildFeatures {
         compose = true
         buildConfig = true

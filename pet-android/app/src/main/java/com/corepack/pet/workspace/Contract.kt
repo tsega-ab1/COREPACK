@@ -94,6 +94,39 @@ class SourceDirectory(private val contract: Contract, private val remote: () -> 
     }
 }
 
+/** What a dashboard looks like. Shown to the model in the catalog and again whenever a build is rejected for its structure. */
+object DashboardFormat {
+    /** A complete, valid dashboard. A test checks that this very text builds, so it can never drift from the rules. */
+    const val EXAMPLE = """{"workspace":"Spice shop","layout":{"type":"grid","cols":2},"sections":[""" +
+        """{"id":"low_stock","component":"list","cols":2,"props":{"title":"Running low","variant":"status","status_rules":[{"lt":3,"tone":"bad"},{"lt":10,"tone":"warn"}]},""" +
+        """"data":{"source":"static:stock","inline":{"shape":"rows","value":{"items":[{"name":"Berbere (kg)","supplier":"Ato Dawit","qty":2},{"name":"Mitmita (kg)","supplier":"Ato Dawit","qty":6}]}},""" +
+        """"map":{"title":"name","subtitle":"supplier","status":"qty"}}},""" +
+        """{"id":"open_tasks","component":"stat_card","props":{"title":"Open tasks","variant":"plain"},"data":{"source":"local:tasks.count"}}]}"""
+
+    val RULES = listOf(
+        "A dashboard is ONE JSON object with exactly three keys: workspace (its name), layout ({\"type\": \"grid\" or \"stack\", \"cols\": 1 to 4}) and sections (an array).",
+        "Every section has: id (lowercase, underscores), component (a type from this catalog), props (title is required), data, and optionally cols.",
+        "data.source is a source id from this catalog, or static:<any_name> for data the user gave you. A static source MUST also have data.inline, one of the data_shapes below.",
+        "Static data does not update by itself. Say so, and prefer a live source when one fits.",
+        "For rows data, data.map renames the source's fields to the component's map_fields: {\"title\": \"name\", \"status\": \"qty\"}.",
+        "Secrets are never written in the dashboard. Use {\"secretRef\": \"name\"} in data.args.",
+        "You only get a few steps: send a small, correct dashboard the first time, and fix exactly what workspace_build lists.",
+    )
+
+    /** One valid payload per shape the user can hand-write. A test checks each against the shapes schema. */
+    val SHAPES = linkedMapOf(
+        "scalar" to """{"shape":"scalar","value":{"value":18450,"unit":"ETB","delta":2300,"label":"vs yesterday"}}""",
+        "rows" to """{"shape":"rows","value":{"items":[{"name":"Berbere (kg)","qty":2}]}}""",
+        "checklist" to """{"shape":"checklist","value":{"items":[{"id":"a","label":"Call the supplier","done":false,"due":"2026-12-05"}]}}""",
+    )
+
+    fun asMap(): Map<String, Any?> = mapOf(
+        "rules" to RULES,
+        "example" to JsonBridge.parse(EXAMPLE),
+        "data_shapes" to SHAPES.mapValues { JsonBridge.parse(it.value) },
+    )
+}
+
 object Catalog {
     /** Everything the model may choose from, generated from the manifests and the live tool list. */
     fun build(contract: Contract, sources: Collection<SourceInfo>): Map<String, Any?> {
@@ -115,7 +148,7 @@ object Catalog {
                 "usable_in_dashboard" to !s.confirmRequired,
             ) + (if (s.confirmRequired) mapOf("note" to "asks the user every time it runs, so it cannot refresh a dashboard; use workspace_propose_action instead") else emptyMap())
         }
-        return mapOf("components" to components, "sources" to srcs)
+        return mapOf("dashboard_format" to DashboardFormat.asMap(), "components" to components, "sources" to srcs)
     }
 
     fun text(contract: Contract, sources: Collection<SourceInfo>): String = JsonBridge.stringify(build(contract, sources))

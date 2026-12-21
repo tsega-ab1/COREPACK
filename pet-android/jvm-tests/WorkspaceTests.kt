@@ -326,6 +326,28 @@ fun main() {
     check("e2e: nor in the rendered section, the saved workspace, or the proposal file", TOKEN !in sectionUi.toString() && TOKEN !in File(z.dir, "workspaces/shop.json").readText() && (!File(z.dir, "proposals.json").exists() || TOKEN !in File(z.dir, "proposals.json").readText()))
     check("e2e: the token's echo inside the tool's reply was scrubbed on the way in", sectionUi.deltaText?.contains("secret:") == true || !sectionUi.toString().contains(TOKEN))
 
+    // ---------- 15. the model is told the dashboard format (a real phone run failed without it)
+    val f = Env()
+    val cat = parse(f.call("workspace_catalog", emptyMap()))
+    val fmt = cat["dashboard_format"].asMap()
+    check("format: the catalog carries the dashboard rules, a worked example and a sample of each data shape", fmt["rules"].asList().size >= 5 && fmt["example"].asMap().containsKey("layout") && fmt["data_shapes"].asMap().keys == setOf("scalar", "rows", "checklist"))
+    check("format: every sample data shape passes the shapes schema", DashboardFormat.SHAPES.values.all { SchemaLite.validate(f.contract.shapesSchema, parse(it)).isEmpty() })
+    check("format: the example in the catalog passes the checker and renders with no errors", run {
+        val ex = JsonBridge.parse(DashboardFormat.EXAMPLE).asMap()
+        DashboardChecker.check(ex, f.contract, f.env.sources()).isEmpty() && DashboardEngine(f.contract.registry(), f.source).render(ex).sections.none { it.ui is ErrorUi } })
+    f.confirmer = ToolConfirmer { _, _, _ -> true }
+    val copied = f.call("workspace_build", mapOf("dashboard_json" to JsonBridge.stringify(fmt["example"])))
+    check("format: a model that copies the catalog's example builds on the first try", copied.startsWith("built \"Spice shop\"") && copied.contains("Self-test: pass") && f.store.load("spice_shop") != null, copied)
+    val noLayout = f.call("workspace_build", mapOf("dashboard_json" to """{"workspace":"Inventory","layout":"grid","sections":[{"id":"a","component":"list","props":{"title":"x"},"data":{"source":"local:notes.recent"}}]}"""))
+    check("format: the phone's first failure (layout is not an object) now shows the model what a valid dashboard is", noLayout.contains("layout: expected object") && noLayout.contains("A valid dashboard looks like this") && noLayout.contains(DashboardFormat.EXAMPLE))
+    val noInline = f.call("workspace_build", mapOf("dashboard_json" to """{"workspace":"Inventory","layout":{"type":"grid","cols":1},"sections":[{"id":"inventory_tracker","component":"list","props":{"title":"Stock"},"data":{"source":"static:stock"}}]}"""))
+    check("format: a static source without inline data says exactly what is missing and shows the example", noInline.contains("static_without_inline") && noInline.contains("\"inline\"") && noInline.contains("data_shapes") && noInline.contains(DashboardFormat.EXAMPLE))
+    val missingBits = f.call("workspace_build", mapOf("dashboard_json" to """{"workspace":"Inventory"}"""))
+    check("format: a dashboard missing its layout and sections gets the example too", missingBits.contains("missing required 'layout'") && missingBits.contains(DashboardFormat.EXAMPLE))
+    val plainMistake = f.call("workspace_build", mapOf("dashboard_json" to MY_WEEK.replace("local:tasks.count", "local:tasks.total")))
+    check("format: a plain wrong-source mistake does not repeat the long example", plainMistake.contains("unknown_source") && DashboardFormat.EXAMPLE !in plainMistake)
+    check("format: the build tool and the prompt point at the format and warn about the step limit", f.tool("workspace_build").spec.description.contains("dashboard_format") && f.module.promptHint.contains("few steps") && f.module.promptHint.contains("only if something is really missing"))
+
     println(if (failures == 0) "\nALL WORKSPACE TESTS PASSED" else "\n$failures FAILED")
     if (failures != 0) kotlin.system.exitProcess(1)
 }

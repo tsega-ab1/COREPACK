@@ -138,8 +138,10 @@ class RequestInputTool(private val env: WorkspaceEnv) : Tool {
 class WorkspaceBuildTool(private val env: WorkspaceEnv) : Tool {
     override val spec = ToolSpec(
         "workspace_build",
-        "Build and save a workspace from a dashboard written as JSON text. Every source is read once to test it. " +
-            "If it lists problems, fix them and call it again.",
+        "Build and save a workspace from a dashboard written as JSON text. Take the exact format from dashboard_format in workspace_catalog. " +
+            "In short: {\"workspace\":\"Name\",\"layout\":{\"type\":\"grid\",\"cols\":2},\"sections\":[{\"id\":\"x\",\"component\":\"list\"," +
+            "\"props\":{\"title\":\"..\"},\"data\":{\"source\":\"local:tasks.list\"}}]}. Every source is read once to test it. " +
+            "If it lists problems, fix exactly those and call it again.",
         """{"type":"object","properties":{"dashboard_json":{"type":"string","description":"The dashboard as JSON text: workspace, layout, sections."}},"required":["dashboard_json"]}""",
     )
 
@@ -152,8 +154,11 @@ class WorkspaceBuildTool(private val env: WorkspaceEnv) : Tool {
             return err("dashboard_json is not valid JSON: ${e.message?.take(120)}")
         }
         val problems = DashboardChecker.check(dashboard, env.contract, env.sources())
-        if (problems.isNotEmpty())
-            return err("the dashboard has ${problems.size} problem(s). Fix them and call workspace_build again:\n" + DashboardChecker.format(problems))
+        if (problems.isNotEmpty()) {
+            val structural = problems.any { it.code in STRUCTURAL }
+            return err("the dashboard has ${problems.size} problem(s). Fix them and call workspace_build again:\n" + DashboardChecker.format(problems) +
+                if (structural) "\nA valid dashboard looks like this (use it as the model):\n${DashboardFormat.EXAMPLE}" else "")
+        }
 
         val ui = DashboardEngine(env.contract.registry(), env.source).render(dashboard)
         val report = SelfTest.report(ui, env.contract)
@@ -168,7 +173,10 @@ class WorkspaceBuildTool(private val env: WorkspaceEnv) : Tool {
         return sb.toString()
     }
 
-    companion object { const val MAX_CHARS = 40_000 }
+    companion object {
+        const val MAX_CHARS = 40_000
+        private val STRUCTURAL = setOf("schema", "static_without_inline", "bad_inline")
+    }
 }
 
 class WorkspaceListTool(private val env: WorkspaceEnv) : Tool {
@@ -247,9 +255,10 @@ class WorkspaceModule(private val env: WorkspaceEnv) : ToolModule {
 
     override val promptHint: String =
         "- Workspaces (dashboards the user keeps): when the user wants to run or track something (a shop, a farm, a club, a personal project), " +
-            "build one. First workspace_catalog (the components and data sources you may use), then workspace_plan and wait for their yes, " +
-            "then request_input for anything missing, then workspace_build with the dashboard as JSON text. If workspace_build lists problems, " +
-            "fix them and call it again. Then say plainly what worked and what failed.\n" +
+            "build one. First workspace_catalog (the components, data sources, and the exact dashboard format with an example: copy its structure), " +
+            "then workspace_plan and wait for their yes, then request_input only if something is really missing, then workspace_build with the " +
+            "dashboard as JSON text. You only get a few steps, so keep the dashboard small and correct the first time. If workspace_build lists " +
+            "problems, fix exactly those and call it again. Then say plainly what worked and what failed.\n" +
             "  Never ask for a password, key or token in chat: secrets go only through request_input and come back as a name, which you write " +
             "as {\"secretRef\": \"name\"}. Anything that changes the real world (sending, posting, ordering, paying) is never done directly: " +
             "prepare it with workspace_propose_action and the user approves it on the dashboard. workspace_list, workspace_open and " +
