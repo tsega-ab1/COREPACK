@@ -9,7 +9,7 @@ import android.view.accessibility.AccessibilityWindowInfo
 import com.corepack.pet.agent.ScreenGuard
 
 /**
- * The pet's eye. Read-only: it can list what is on screen, never tap or type.
+ * The pet's eye. It lists what is on screen; PhoneActions uses it to go back, go home, scroll and open apps.
  * Android only starts it after the user switches it on in Settings > Accessibility.
  */
 class ScreenService : AccessibilityService() {
@@ -35,7 +35,7 @@ class ScreenService : AccessibilityService() {
     }
 
     /** The app under the pet: the top app window that is not our own chat sheet. */
-    private fun targetRoot(): AccessibilityNodeInfo? {
+    fun targetRoot(): AccessibilityNodeInfo? {
         val apps = windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }.sortedByDescending { it.layer }
         for (w in apps) {
             val r = w.root ?: continue

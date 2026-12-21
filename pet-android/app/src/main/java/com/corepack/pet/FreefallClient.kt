@@ -21,7 +21,7 @@ import java.security.SecureRandom
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
-/** Dry-run client for `freefall serve`: sends the screen and a task, shows each planned step. It never taps. */
+/** Client for `freefall serve`. Dry-run shows each step; real mode runs the ones PhoneActions supports. */
 object FreefallClient {
     val log = StringBuilder()
     @Volatile var onLog: (() -> Unit)? = null
@@ -48,7 +48,7 @@ object FreefallClient {
         socket = null
     }
 
-    fun run(task: String, token: String) {
+    fun run(task: String, token: String, real: Boolean) {
         stop()
         log.clear()
         seq = 0
@@ -58,10 +58,11 @@ object FreefallClient {
         socket = http.newWebSocket(request, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 val data = JSONObject()
-                    .put("mode", "dry-run")
-                    .put("modes", JSONArray().put("dry-run"))
+                    .put("mode", if (real) "drive" else "dry-run")
+                    .put("modes", JSONArray().put("dry-run").put("drive"))
+                    .put("drive_consent", real)
                     .put("displays", JSONArray().put(JSONObject().put("id", 1)))
-                    // Freefall has no "android" yet. Harmless in dry-run.
+                    // Freefall has no "android" yet, so its commands are desktop ones.
                     .put("platform", "linux")
                     .put("app_notes", false)
                     .put("owner_nonce", nonce)
@@ -84,20 +85,29 @@ object FreefallClient {
                         if (!sendFrame(webSocket)) return
                         send(webSocket, "input.text.append", JSONObject().put("text", task))
                         tick(webSocket)
-                        say("Task sent (dry-run).")
+                        say(if (real) "Task sent (REAL)." else "Task sent (dry-run).")
                     }
                     "computer.commands" -> {
                         val commands = data.getJSONArray("cmds")
                         val results = JSONArray()
                         for (i in 0 until commands.length()) {
+                            if (webSocket !== socket) return // Stopped.
                             val c = commands.getJSONObject(i)
-                            say("Would do: ${c.getString("line")}")
-                            results.put(JSONObject().put("cmd_id", c.getString("cmd_id")).put("ok", true).put("at", now()))
+                            val line = c.getString("line")
+                            val error = if (!real) null else {
+                                val action = PhoneAction.parse(line)
+                                if (action == null) "not supported on this phone yet" else PhoneActions.run(action)
+                            }
+                            say(if (!real) "Would do: $line" else if (error == null) "Did: $line" else "Could not: $line ($error)")
+                            val result = JSONObject().put("cmd_id", c.getString("cmd_id"))
+                                .put("ok", error == null).put("at", now())
+                            if (error != null) result.put("error", error)
+                            results.put(result)
                         }
                         send(webSocket, "computer.command.results", JSONObject().put("results", results))
                     }
                     "confirm.request" -> {
-                        say("Asked for approval: refused in dry-run.")
+                        say("Asked for approval: refused (approvals come next).")
                         send(webSocket, "confirm.reply",
                             JSONObject().put("confirm_id", data.getString("confirm_id")).put("approved", false))
                     }
