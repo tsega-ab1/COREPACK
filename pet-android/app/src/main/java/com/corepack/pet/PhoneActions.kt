@@ -2,6 +2,9 @@ package com.corepack.pet
 
 import android.accessibilityservice.AccessibilityService as A11y
 import android.accessibilityservice.GestureDescription
+import android.animation.ValueAnimator
+import android.graphics.PathMeasure
+import android.graphics.drawable.GradientDrawable
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Path
@@ -74,7 +77,7 @@ object PhoneActions {
         blocked(s)?.let { return it }
         return when (verb) {
             "move" -> if (n.size < 2) "move needs X Y" else {
-                pointer = at(0); path?.add(pointer); null
+                pointer = at(0); path?.add(pointer); glide(listOf(pointer), 250); Thread.sleep(250); null
             }
             "hold" -> if (words[0] != "mouse") "holding keys is not possible on a phone" else {
                 path = mutableListOf(pointer); null
@@ -122,6 +125,10 @@ object PhoneActions {
         }
         val gesture = GestureDescription.Builder()
             .addStroke(GestureDescription.StrokeDescription(line, 0, ms)).build()
+        // Show the pointer arriving, then let it follow the finger.
+        glide(listOf(points[0]), 300)
+        Thread.sleep(350)
+        if (points.size > 1) glide(points, ms)
         val wait = CountDownLatch(1)
         var done = false
         val started = s.dispatchGesture(gesture, object : A11y.GestureResultCallback() {
@@ -212,6 +219,63 @@ object PhoneActions {
     }
 
     // ---- What floats over other apps ----
+
+    private var cursor: View? = null
+    private var cursorAt: WindowManager.LayoutParams? = null
+    private var motion: ValueAnimator? = null
+    private val hideCursor = Runnable { cursor?.let { remove(it) }; cursor = null }
+
+    /** A dot that moves along the points. Touches pass straight through it. */
+    private fun glide(points: List<Pair<Float, Float>>, ms: Long) = main.post {
+        val s = ScreenService.instance ?: return@post
+        val wm = s.getSystemService(A11y.WINDOW_SERVICE) as WindowManager
+        val size = (28 * s.resources.displayMetrics.density).toInt()
+        main.removeCallbacks(hideCursor)
+        motion?.cancel()
+        if (cursor == null) {
+            val dot = View(s).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.argb(190, 0, 115, 220))
+                    setStroke(size / 8, Color.WHITE)
+                }
+            }
+            val params = WindowManager.LayoutParams(size, size, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT).apply {
+                gravity = Gravity.TOP or Gravity.LEFT
+                x = s.resources.displayMetrics.widthPixels / 2
+                y = s.resources.displayMetrics.heightPixels / 2
+            }
+            wm.addView(dot, params)
+            cursor = dot
+            cursorAt = params
+        }
+        val dot = cursor ?: return@post
+        val params = cursorAt ?: return@post
+        val line = Path().apply {
+            // A single point means: travel there from where the dot is now.
+            if (points.size == 1) moveTo(params.x + size / 2f, params.y + size / 2f)
+            else moveTo(points[0].first, points[0].second)
+            points.drop(if (points.size == 1) 0 else 1).forEach { lineTo(it.first, it.second) }
+        }
+        val measure = PathMeasure(line, false)
+        val here = FloatArray(2)
+        motion = ValueAnimator.ofFloat(0f, measure.length).apply {
+            duration = ms
+            addUpdateListener {
+                if (cursor === dot) {
+                    measure.getPosTan(it.animatedValue as Float, here, null)
+                    params.x = here[0].toInt() - size / 2
+                    params.y = here[1].toInt() - size / 2
+                    wm.updateViewLayout(dot, params)
+                }
+            }
+            start()
+        }
+        main.postDelayed(hideCursor, ms + 4000)
+    }
 
     private var stopView: View? = null
 
