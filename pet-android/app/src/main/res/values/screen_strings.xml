@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="screen_service_desc">Lets CorePack Pet read what is on your screen when you ask it to. It can also open apps, go back, go home and scroll when you choose to run for real. It never taps or types for you.</string>
+    <string name="screen_service_desc">Lets CorePack Pet read what is on your screen when you ask it to. When you choose to run for real, it can also tap, swipe, type and open apps for you.</string>
 </resources>

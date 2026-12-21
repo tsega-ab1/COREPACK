@@ -1,78 +1,265 @@
 package com.corepack.pet
 
+import android.accessibilityservice.AccessibilityService as A11y
+import android.accessibilityservice.GestureDescription
 import android.content.Intent
-import android.view.accessibility.AccessibilityNodeInfo
-import android.accessibilityservice.AccessibilityService
+import android.graphics.Color
+import android.graphics.Path
+import android.graphics.PixelFormat
+import android.graphics.Rect
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
+import android.view.accessibility.AccessibilityNodeInfo as Node
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
 import com.corepack.pet.agent.ScreenGuard
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
-/** Something the phone can do. Any feature can build one and call PhoneActions.run. */
-sealed class PhoneAction {
-    data class Open(val app: String) : PhoneAction()
-    data class Scroll(val down: Boolean) : PhoneAction()
-    object Back : PhoneAction()
-    object Home : PhoneAction()
-
-    companion object {
-        /** Reads typed words and Freefall's command lines. Null: not supported. */
-        fun parse(line: String): PhoneAction? {
-            val s = line.trim()
-            val low = s.lowercase()
-            if (low == "back" || low == "go back" || low == "press alt+left") return Back
-            if (low == "home" || low == "go home") return Home
-            if (low == "scroll down") return Scroll(true)
-            if (low == "scroll up") return Scroll(false)
-            // Freefall: scroll X Y DX DY, where a positive DY goes down.
-            Regex("scroll -?\\d+ -?\\d+ -?\\d+ (-?\\d+)").matchEntire(low)?.let {
-                val dy = it.groupValues[1].toInt()
-                return if (dy == 0) null else Scroll(dy > 0)
-            }
-            return Regex("open\\s+\"?([^\"]+?)\"?", RegexOption.IGNORE_CASE).matchEntire(s)
-                ?.let { Open(it.groupValues[1]) }
-        }
-    }
-}
-
+/**
+ * Android hands for Freefall's command lines (click, drag, type, press ...).
+ * Any feature can call run(). It blocks, so call it off the main thread.
+ * Returns null on success, else why not.
+ */
 object PhoneActions {
-    /** Does one action. Returns null on success, else why not. */
-    fun run(action: PhoneAction): String? {
-        val service = ScreenService.instance ?: return "turn on the screen eye in Accessibility"
-        if (action == PhoneAction.Home) return ok(service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME))
-        if (action is PhoneAction.Open) return open(service, action.app)
-        // Back and scroll touch the app in front, so blocked apps stay untouched.
-        val root = service.targetRoot() ?: return "nothing readable is on screen"
-        ScreenGuard.blockedReason(root.packageName?.toString())?.let { return it }
-        return when (action) {
-            is PhoneAction.Scroll -> {
-                val node = scrollable(root) ?: return "nothing here can scroll"
-                ok(node.performAction(
-                    if (action.down) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
-                    else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD))
+    private val main = Handler(Looper.getMainLooper())
+    private val risky = Regex("\\b(send|delete|remove|pay|buy|order|post|publish|submit|confirm|transfer|uninstall)\\b", RegexOption.IGNORE_CASE)
+    private var pointer = 0f to 0f
+    private var path: MutableList<Pair<Float, Float>>? = null // while the "mouse" is held
+
+    /** scale: size of the image the coordinates refer to, relative to the screen. */
+    fun run(line: String, scale: Float = 1f): String? {
+        val s = ScreenService.instance ?: return "turn on the screen eye in Accessibility"
+        val text = line.trim()
+        val word = text.substringBefore(' ').lowercase()
+        val verb = when (word) {
+            "doubleclick", "double_click", "dblclick" -> "double"
+            "rightclick", "right_click" -> "click"
+            "mouse_move", "hover" -> "move"
+            "key", "hotkey", "keypress" -> "press"
+            "sleep" -> "wait"
+            "write" -> "type"
+            else -> word
+        }
+        var rest = text.substringAfter(' ', "").trim()
+        if (word == "rightclick" || word == "right_click") rest += " right"
+        val words = rest.split(Regex("[\\s,]+"))
+        val n = words.mapNotNull { it.toFloatOrNull() }
+        fun at(i: Int) = n[i] / scale to n[i + 1] / scale
+
+        when (text.lowercase()) {
+            "back", "go back" -> return global(s, A11y.GLOBAL_ACTION_BACK)
+            "home", "go home" -> return global(s, A11y.GLOBAL_ACTION_HOME)
+            "scroll down", "scroll up" -> {
+                val m = s.resources.displayMetrics
+                val x = m.widthPixels / 2f
+                val top = m.heightPixels * 0.3f
+                val bottom = m.heightPixels * 0.75f
+                val down = text.endsWith("down", true)
+                return blocked(s) ?: swipe(s, listOf(x to if (down) bottom else top, x to if (down) top else bottom), 300)
             }
-            else -> ok(service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
+        }
+        if (verb == "wait") {
+            Thread.sleep((n.firstOrNull() ?: 500f).toLong().coerceIn(0, 10_000))
+            return null
+        }
+        if (verb == "open") return open(s, rest.trim('"', '\''))
+        if (verb == "press") return press(s, rest.lowercase())
+        blocked(s)?.let { return it }
+        return when (verb) {
+            "move" -> if (n.size < 2) "move needs X Y" else {
+                pointer = at(0); path?.add(pointer); null
+            }
+            "hold" -> if (words[0] != "mouse") "holding keys is not possible on a phone" else {
+                path = mutableListOf(pointer); null
+            }
+            "release" -> {
+                val p = path
+                path = null
+                if (p == null) null else swipe(s, p, 600)
+            }
+            "click", "double" -> if (n.size < 2) "$verb needs X Y" else {
+                val p = at(0)
+                pointer = p
+                val long = "right" in words
+                val times = if (verb == "double") 2 else n.getOrNull(2)?.toInt() ?: 1
+                val label = labelAt(s, p)
+                if (risky.containsMatchIn(label) && !approve("Tap \"${label.take(60)}\"?")) "you did not approve it"
+                else (1..times.coerceIn(1, 3)).firstNotNullOfOrNull { swipe(s, listOf(p), if (long) 700 else 50) }
+            }
+            "drag" -> if (n.size < 4) "drag needs X1 Y1 X2 Y2" else swipe(s, listOf(at(0), at(2)), 500)
+            // Positive DY means the content moves down, so the finger moves up.
+            "scroll" -> if (n.size < 4) "scroll needs X Y DX DY" else {
+                val (x, y) = at(0)
+                val m = s.resources.displayMetrics
+                val endX = (x - n[2] / scale).coerceIn(1f, m.widthPixels - 1f)
+                val endY = (y - n[3] / scale).coerceIn(1f, m.heightPixels - 1f)
+                swipe(s, listOf(x to y, endX to endY), 300)
+            }
+            "type" -> type(s, rest.removeSurrounding("\"").removeSurrounding("'"))
+            else -> "not supported on a phone: $verb"
         }
     }
 
-    private fun ok(done: Boolean) = if (done) null else "Android refused the action"
-
-    private fun open(service: ScreenService, name: String): String? {
-        val pm = service.packageManager
-        val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val apps = pm.queryIntentActivities(main, 0)
-            .map { it.loadLabel(pm).toString() to it.activityInfo.packageName }.distinctBy { it.second }
-        val matches = apps.filter { it.first.equals(name, true) }
-            .ifEmpty { apps.filter { it.first.startsWith(name, true) } }
-        if (matches.size != 1) return if (matches.isEmpty()) "no app called $name" else "several apps match $name"
-        val pkg = matches[0].second
-        ScreenGuard.blockedReason(pkg)?.let { return it }
-        val launch = pm.getLaunchIntentForPackage(pkg) ?: return "that app cannot be opened"
-        service.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        return null
+    private fun blocked(s: ScreenService): String? {
+        val root = s.targetRoot() ?: return "nothing readable is on screen"
+        return ScreenGuard.blockedReason(root.packageName?.toString())
     }
 
-    private fun scrollable(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
-        if (!node.isVisibleToUser) return null
-        if (node.isScrollable) return node
-        for (i in 0 until node.childCount) node.getChild(i)?.let { c -> scrollable(c)?.let { return it } }
-        return null
+    private fun global(s: ScreenService, action: Int) =
+        if (s.performGlobalAction(action)) null else "Android refused the action"
+
+    private fun swipe(s: ScreenService, points: List<Pair<Float, Float>>, ms: Long): String? {
+        val line = Path().apply {
+            moveTo(points[0].first, points[0].second)
+            points.drop(1).forEach { lineTo(it.first, it.second) }
+        }
+        val gesture = GestureDescription.Builder()
+            .addStroke(GestureDescription.StrokeDescription(line, 0, ms)).build()
+        val wait = CountDownLatch(1)
+        var done = false
+        val started = s.dispatchGesture(gesture, object : A11y.GestureResultCallback() {
+            override fun onCompleted(g: GestureDescription?) { done = true; wait.countDown() }
+            override fun onCancelled(g: GestureDescription?) { wait.countDown() }
+        }, main)
+        if (!started) return "gesture refused (switch the screen eye off and on)"
+        wait.await(ms + 2000, TimeUnit.MILLISECONDS)
+        Thread.sleep(150)
+        return if (done) null else "gesture was cancelled"
+    }
+
+    /** Text of everything under a point, to spot buttons like Send or Delete. */
+    private fun labelAt(s: ScreenService, p: Pair<Float, Float>): String {
+        val out = StringBuilder()
+        fun walk(node: Node) {
+            val r = Rect().also { node.getBoundsInScreen(it) }
+            if (node.isVisibleToUser && r.contains(p.first.toInt(), p.second.toInt())) {
+                if (r.height() < s.resources.displayMetrics.heightPixels / 4) {
+                    out.append(node.text ?: "").append(' ').append(node.contentDescription ?: "").append(' ')
+                }
+            }
+            for (i in 0 until node.childCount) node.getChild(i)?.let { walk(it) }
+        }
+        s.targetRoot()?.let { walk(it) }
+        return out.toString().trim()
+    }
+
+    private fun field(s: ScreenService): Node? = s.targetRoot()?.findFocus(Node.FOCUS_INPUT)
+
+    private fun current(node: Node) = if (node.isShowingHintText) "" else node.text?.toString().orEmpty()
+
+    private fun setText(node: Node, value: String) = if (node.performAction(Node.ACTION_SET_TEXT,
+            Bundle().apply { putCharSequence(Node.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value) })) null
+    else "the field did not accept text"
+
+    private fun type(s: ScreenService, value: String): String? {
+        val node = field(s) ?: return "tap a text field first"
+        if (node.isPassword) return "passwords are never typed"
+        val old = current(node)
+        val from = node.textSelectionStart.let { if (it in 0..old.length) it else old.length }
+        val to = node.textSelectionEnd.let { if (it in from..old.length) it else from }
+        return setText(node, old.substring(0, from) + value + old.substring(to))
+    }
+
+    private fun press(s: ScreenService, keys: String): String? {
+        when (keys) {
+            "escape", "esc", "alt+left" -> return global(s, A11y.GLOBAL_ACTION_BACK)
+            "super", "meta", "cmd", "win", "home" -> return global(s, A11y.GLOBAL_ACTION_HOME)
+            "alt+tab" -> return global(s, A11y.GLOBAL_ACTION_RECENTS)
+        }
+        blocked(s)?.let { return it }
+        val node = field(s) ?: return "no text field is focused for $keys"
+        fun act(id: Int) = if (node.performAction(id)) null else "the field refused $keys"
+        return when (keys) {
+            "enter", "return" -> when {
+                android.os.Build.VERSION.SDK_INT < 30 -> "enter needs Android 11"
+                !approve("Press Enter? It may send or submit.") -> "you did not approve it"
+                else -> act(Node.AccessibilityAction.ACTION_IME_ENTER.id)
+            }
+            "backspace" -> if (node.isPassword) "passwords are never edited" else setText(node, current(node).dropLast(1))
+            "ctrl+a" -> if (node.performAction(Node.ACTION_SET_SELECTION, Bundle().apply {
+                    putInt(Node.ACTION_ARGUMENT_SELECTION_START_INT, 0)
+                    putInt(Node.ACTION_ARGUMENT_SELECTION_END_INT, current(node).length)
+                })) null else "could not select all"
+            "ctrl+c" -> act(Node.ACTION_COPY)
+            "ctrl+x" -> act(Node.ACTION_CUT)
+            "ctrl+v" -> act(Node.ACTION_PASTE)
+            else -> "no phone equivalent for $keys"
+        }
+    }
+
+    private fun open(s: ScreenService, name: String): String? {
+        val pm = s.packageManager
+        val intent = if (Regex("^(https?://|mailto:).*").matches(name)) {
+            Intent(Intent.ACTION_VIEW, Uri.parse(name))
+        } else {
+            val apps = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+                .map { it.loadLabel(pm).toString() to it.activityInfo.packageName }.distinctBy { it.second }
+            val found = apps.filter { it.first.equals(name, true) }
+                .ifEmpty { apps.filter { it.first.startsWith(name, true) } }
+            if (found.size != 1) return if (found.isEmpty()) "no app called $name" else "several apps match $name"
+            ScreenGuard.blockedReason(found[0].second)?.let { return it }
+            pm.getLaunchIntentForPackage(found[0].second) ?: return "that app cannot be opened"
+        }
+        return runCatching { s.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            .exceptionOrNull()?.message
+    }
+
+    // ---- What floats over other apps ----
+
+    private var stopView: View? = null
+
+    private fun overlay(view: View, where: Int): Boolean {
+        val s = ScreenService.instance ?: return false
+        val params = WindowManager.LayoutParams(-2, -2, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT).apply { gravity = where }
+        (s.getSystemService(A11y.WINDOW_SERVICE) as WindowManager).addView(view, params)
+        return true
+    }
+
+    private fun remove(view: View) {
+        val s = ScreenService.instance ?: return
+        runCatching { (s.getSystemService(A11y.WINDOW_SERVICE) as WindowManager).removeView(view) }
+    }
+
+    fun showStop(onStop: () -> Unit) = main.post {
+        val s = ScreenService.instance
+        if (s != null && stopView == null) {
+            val button = Button(s).apply { text = "STOP"; setOnClickListener { onStop() } }
+            if (overlay(button, Gravity.BOTTOM or Gravity.START)) stopView = button
+        }
+    }
+
+    fun hideStop() = main.post { stopView?.let { remove(it) }; stopView = null }
+
+    /** Asks on screen. No answer within 25 seconds means no. */
+    fun approve(question: String): Boolean {
+        val wait = CountDownLatch(1)
+        var yes = false
+        var box: View? = null
+        main.post {
+            val s = ScreenService.instance ?: return@post wait.countDown()
+            fun button(label: String, value: Boolean) =
+                Button(s).apply { text = label; setOnClickListener { yes = value; wait.countDown() } }
+            val view = LinearLayout(s).apply {
+                orientation = LinearLayout.VERTICAL
+                setBackgroundColor(Color.WHITE)
+                setPadding(48, 48, 48, 48)
+                addView(TextView(s).apply { text = question; textSize = 18f; setTextColor(Color.BLACK) })
+                addView(button("Approve", true))
+                addView(button("Deny", false))
+            }
+            if (overlay(view, Gravity.CENTER)) box = view
+        }
+        wait.await(25, TimeUnit.SECONDS)
+        main.post { box?.let { remove(it) } }
+        Thread.sleep(300)
+        return yes
     }
 }

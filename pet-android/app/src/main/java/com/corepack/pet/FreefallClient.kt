@@ -29,6 +29,7 @@ object FreefallClient {
     private val http = OkHttpClient()
     private var socket: WebSocket? = null
     private var seq = 0
+    private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     private fun now() = SystemClock.elapsedRealtime() / 1000.0
 
@@ -46,6 +47,7 @@ object FreefallClient {
         main.removeCallbacksAndMessages(TICK)
         socket?.close(1000, "stopped")
         socket = null
+        PhoneActions.hideStop()
     }
 
     fun run(task: String, token: String, real: Boolean) {
@@ -62,8 +64,7 @@ object FreefallClient {
                     .put("modes", JSONArray().put("dry-run").put("drive"))
                     .put("drive_consent", real)
                     .put("displays", JSONArray().put(JSONObject().put("id", 1)))
-                    // Freefall has no "android" yet, so its commands are desktop ones.
-                    .put("platform", "linux")
+                    .put("platform", "android")
                     .put("app_notes", false)
                     .put("owner_nonce", nonce)
                     .put("owner_proof", hmac(token, "freefall owner app\n$nonce"))
@@ -85,19 +86,18 @@ object FreefallClient {
                         if (!sendFrame(webSocket)) return
                         send(webSocket, "input.text.append", JSONObject().put("text", task))
                         tick(webSocket)
+                        if (real) PhoneActions.showStop { say("Stopped by you."); stop() }
                         say(if (real) "Task sent (REAL)." else "Task sent (dry-run).")
                     }
-                    "computer.commands" -> {
+                    "computer.commands" -> worker.execute {
                         val commands = data.getJSONArray("cmds")
                         val results = JSONArray()
                         for (i in 0 until commands.length()) {
-                            if (webSocket !== socket) return // Stopped.
+                            if (webSocket !== socket) return@execute // Stopped.
                             val c = commands.getJSONObject(i)
                             val line = c.getString("line")
-                            val error = if (!real) null else {
-                                val action = PhoneAction.parse(line)
-                                if (action == null) "not supported on this phone yet" else PhoneActions.run(action)
-                            }
+                            val error = if (!real) null else
+                                runCatching { PhoneActions.run(line, 0.5f) }.getOrElse { it.toString() }
                             say(if (!real) "Would do: $line" else if (error == null) "Did: $line" else "Could not: $line ($error)")
                             val result = JSONObject().put("cmd_id", c.getString("cmd_id"))
                                 .put("ok", error == null).put("at", now())
@@ -106,10 +106,11 @@ object FreefallClient {
                         }
                         send(webSocket, "computer.command.results", JSONObject().put("results", results))
                     }
-                    "confirm.request" -> {
-                        say("Asked for approval: refused (approvals come next).")
+                    "confirm.request" -> worker.execute {
+                        val yes = real && PhoneActions.approve("Allow: " + data.optString("summary"))
+                        say(if (yes) "Approved." else "Refused.")
                         send(webSocket, "confirm.reply",
-                            JSONObject().put("confirm_id", data.getString("confirm_id")).put("approved", false))
+                            JSONObject().put("confirm_id", data.getString("confirm_id")).put("approved", yes))
                     }
                     else -> say("$type $data".take(300))
                 }
@@ -129,8 +130,8 @@ object FreefallClient {
         ws.send(JSONObject().put("type", type).put("data", data).toString())
     }
 
-    /** A fresh frame each second, for two minutes at most. */
-    private fun tick(ws: WebSocket, left: Int = 120) {
+    /** A fresh frame each second, for ten minutes at most. */
+    private fun tick(ws: WebSocket, left: Int = 600) {
         main.postAtTime({
             if (ws === socket && left > 0 && sendFrame(ws)) tick(ws, left - 1) else if (ws === socket) stop()
         }, TICK, SystemClock.uptimeMillis() + 1000)

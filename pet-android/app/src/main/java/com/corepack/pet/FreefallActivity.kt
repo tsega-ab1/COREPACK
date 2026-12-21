@@ -37,16 +37,14 @@ class FreefallActivity : Activity() {
         val local = Button(this).apply {
             text = "Do it now (no Freefall)"
             setOnClickListener {
-                val action = PhoneAction.parse(task.text.toString())
-                if (action == null) {
-                    out.text = "Try: open settings, back, home, scroll down"
-                } else {
-                    moveTaskToBack(true)
-                    postDelayed({
-                        val error = PhoneActions.run(action)
-                        Toast.makeText(applicationContext, error ?: "Done", Toast.LENGTH_SHORT).show()
-                    }, 1000)
-                }
+                val line = task.text.toString().trim()
+                moveTaskToBack(true)
+                postDelayed({
+                    Thread {
+                        val error = PhoneActions.run(line)
+                        runOnUiThread { Toast.makeText(applicationContext, error ?: "Done", Toast.LENGTH_LONG).show() }
+                    }.start()
+                }, 1000)
             }
         }
         val note = TextView(this).apply { text = "Screen text is sent to your laptop and its AI provider." }
