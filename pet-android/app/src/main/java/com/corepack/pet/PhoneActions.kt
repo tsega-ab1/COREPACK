@@ -72,6 +72,8 @@ object PhoneActions {
             Thread.sleep((n.firstOrNull() ?: 500f).toLong().coerceIn(0, 10_000))
             return null
         }
+        // Notes to the user, not actions: nothing to do on a phone, and they must not count as failures.
+        if (verb in setOf("done", "say", "note", "point", "inspect")) return null
         if (verb == "open") return open(s, rest.trim('"', '\''))
         if (verb == "press") return press(s, rest.lowercase())
         blocked(s)?.let { return it }
