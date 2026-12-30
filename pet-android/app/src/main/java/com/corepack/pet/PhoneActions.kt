@@ -165,13 +165,24 @@ object PhoneActions {
             Bundle().apply { putCharSequence(Node.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value) })) null
     else "the field did not accept text"
 
-    private fun type(s: ScreenService, value: String): String? {
+    /** Freefall writes text like a program string: \\n for a new line, \\" for a quote. */
+    private fun unescape(raw: String) = raw.replace("\\n", "\n").replace("\\t", " ").replace("\\\"", "\"").replace("\\\\", "\\")
+
+    private fun type(s: ScreenService, raw: String): String? {
+        val value = unescape(raw)
         val node = field(s) ?: return "tap a text field first"
         if (node.isPassword) return "passwords are never typed"
-        val old = current(node)
-        val from = node.textSelectionStart.let { if (it in 0..old.length) it else old.length }
-        val to = node.textSelectionEnd.let { if (it in from..old.length) it else from }
-        return setText(node, old.substring(0, from) + value + old.substring(to))
+        val enter = value.endsWith("\n")
+        val typed = value.trimEnd('\n')
+        if (typed.isNotEmpty()) {
+            val old = current(node)
+            val from = node.textSelectionStart.let { if (it in 0..old.length) it else old.length }
+            val to = node.textSelectionEnd.let { if (it in from..old.length) it else from }
+            setText(node, old.substring(0, from) + typed + old.substring(to))?.let { return it }
+        }
+        if (!enter) return null
+        Thread.sleep(300)
+        return press(s, "enter") // Search boxes just go; anywhere else asks you first.
     }
 
     private fun press(s: ScreenService, keys: String): String? {
