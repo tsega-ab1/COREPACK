@@ -29,6 +29,8 @@ object FreefallClient {
     private val http = OkHttpClient()
     private var socket: WebSocket? = null
     private var seq = 0
+    @Volatile private var acting = false
+    private var onFinish: ((String) -> Unit)? = null
     private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     private fun now() = SystemClock.elapsedRealtime() / 1000.0
@@ -43,6 +45,16 @@ object FreefallClient {
         return m.doFinal(text.toByteArray()).joinToString("") { "%02x".format(it) }
     }
 
+    fun isRunning() = socket != null
+
+    private fun finish(message: String) {
+        say(message)
+        val callback = onFinish
+        onFinish = null
+        callback?.invoke(message)
+        stop()
+    }
+
     fun stop() {
         main.removeCallbacksAndMessages(TICK)
         socket?.close(1000, "stopped")
@@ -50,10 +62,12 @@ object FreefallClient {
         PhoneActions.hideStop()
     }
 
-    fun run(task: String, token: String, real: Boolean) {
+    fun run(task: String, token: String, real: Boolean, whenFinished: ((String) -> Unit)? = null) {
         stop()
+        onFinish = whenFinished
         log.clear()
         seq = 0
+        acting = real
         say("Connecting...")
         val nonce = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
         val request = Request.Builder().url("ws://127.0.0.1:8765/v1/session").build()
@@ -112,16 +126,23 @@ object FreefallClient {
                         send(webSocket, "confirm.reply",
                             JSONObject().put("confirm_id", data.getString("confirm_id")).put("approved", yes))
                     }
+                    "task.updated" -> {
+                        val state = data.optString("state")
+                        val notes = data.optJSONArray("notes")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
+                        if (state == "active") say("Working on: ${data.optString("title")}")
+                        else finish((if (state == "done") "Finished: " else "Stopped ($state): ") + data.optString("title") + notes.lastOrNull()?.let { " - $it" }.orEmpty())
+                    }
+                    "error" -> say("Problem: ${data.optString("message")}".take(300))
                     else -> say("$type $data".take(300))
                 }
             }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-                if (webSocket === socket) { say("Closed: $reason"); stop() }
+                if (webSocket === socket) finish("The connection closed: $reason")
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                if (webSocket === socket) { say("Connection failed: ${t.message}"); stop() }
+                if (webSocket === socket) finish("I could not reach the Freefall brain on your PC (${t.message}). Is it running and the USB cable connected?")
             }
         })
     }
@@ -139,7 +160,8 @@ object FreefallClient {
 
     /** Draws the filtered screen text where it sits. No real pixels leave the phone. */
     private fun sendFrame(ws: WebSocket): Boolean {
-        val screen = ScreenService.instance?.readScreen() ?: "error: turn on the screen eye in Accessibility"
+        val service = ScreenService.instance
+        val screen = service?.readScreen() ?: "error: turn on the screen eye in Accessibility"
         if (screen.startsWith("error:")) {
             say(screen)
             stop()
@@ -148,14 +170,21 @@ object FreefallClient {
         val size = Regex("Screen: (\\d+)x(\\d+)").find(screen)!!
         val (w, h) = size.destructured
         val scale = 0.5f
-        val bitmap = Bitmap.createBitmap((w.toInt() * scale).toInt(), (h.toInt() * scale).toInt(), Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap).apply { drawColor(Color.WHITE) }
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 14f; color = Color.BLACK }
-        for (line in screen.lines()) {
-            val at = Regex("^(.*) @(-?\\d+),(-?\\d+)$").find(line) ?: continue
-            val (label, x, y) = at.destructured
-            canvas.drawText(label, maxOf(0f, x.toInt() * scale - paint.measureText(label) / 2), y.toInt() * scale, paint)
-        }
+        // A real picture only while acting, and never on a screen that shows a password field.
+        val photo = if (acting && "(password hidden)" !in screen) service?.shot() else null
+        val bitmap = if (photo != null) {
+            Bitmap.createScaledBitmap(photo, (w.toInt() * scale).toInt(), (h.toInt() * scale).toInt(), true)
+        } else Bitmap.createBitmap((w.toInt() * scale).toInt(), (h.toInt() * scale).toInt(), Bitmap.Config.ARGB_8888)
+        if (photo == null) {
+            // No picture: draw the filtered screen text where it sits.
+            val canvas = Canvas(bitmap).apply { drawColor(Color.WHITE) }
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 14f; color = Color.BLACK }
+            for (line in screen.lines()) {
+                val at = Regex("^(.*) @(-?\\d+),(-?\\d+)$").find(line) ?: continue
+                val (label, x, y) = at.destructured
+                canvas.drawText(label, maxOf(0f, x.toInt() * scale - paint.measureText(label) / 2), y.toInt() * scale, paint)
+            }
+        } else photo.recycle()
         val jpeg = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray()
         bitmap.recycle()
         val number = ++seq

@@ -3,6 +3,7 @@ package com.corepack.pet
 import android.content.Context
 import com.corepack.pet.agent.AgentLoop
 import com.corepack.pet.agent.AgentSession
+import com.corepack.pet.agent.ConversationSessions
 import com.corepack.pet.agent.FactStore
 import com.corepack.pet.agent.GatewayModel
 import com.corepack.pet.agent.HistoryRestore
@@ -50,7 +51,11 @@ object PetAgent {
     @Volatile
     var toolConfirmer: ToolConfirmer? = null
 
-    private val session = AgentSession(MAX_MESSAGES)
+    // A separate agent memory belongs to each visible chat. This prevents one conversation's context
+    // from leaking into another when the user switches threads.
+    private val sessions = ConversationSessions(MAX_MESSAGES)
+    @Volatile
+    private var activeSession: AgentSession? = null
     private var facts: FactStore? = null
 
     @Volatile
@@ -72,33 +77,43 @@ object PetAgent {
      */
     fun injectAssistant(context: Context, text: String) {
         ChatStore.attach(chatFile(context.applicationContext))
-        ChatStore.add("assistant", text)
+        val conversationId = ChatStore.activeId()
+        ChatStore.add(conversationId, "assistant", text)
         ChatStore.save()
-        // Before the model's memory has been rebuilt from the chat, the chat itself already holds this message.
-        if (restored) session.inject(text)
+        // Notifications join only the currently selected conversation's agent memory.
+        sessions.existing(conversationId)?.inject(text)
     }
 
     private fun chatFile(app: Context) = File(app.filesDir, "chat.json")
 
-    @Volatile
-    private var restored = false
-
-    /** Stops the model, and stops showing any text that has not appeared yet. */
+    /** Stops the active conversation's model and any text that has not appeared yet. */
     fun cancel() {
-        session.cancel()
+        activeSession?.cancel()
         pacer?.cancel()
     }
 
-    fun send(context: Context, userText: String, ui: UiListener) {
+    /** Forget cached model context after a conversation is deleted. Its persisted messages are deleted separately. */
+    fun forgetConversation(conversationId: String) {
+        sessions.forget(conversationId)
+    }
+
+    fun forgetAllConversations(conversationIds: List<String>) {
+        sessions.forgetAll(conversationIds)
+    }
+
+    private fun sessionFor(conversationId: String): AgentSession {
+        val chat = ChatStore.forRequest(conversationId)
+        // The newest user message was just added to ChatStore before send() is called.
+        val earlier = if (chat.lastOrNull()?.first == "user") chat.dropLast(1) else chat
+        return sessions.getOrRestore(conversationId, HistoryRestore.fromChat(earlier))
+    }
+
+    fun send(context: Context, userText: String, ui: UiListener, conversationId: String? = null) {
         val app = context.applicationContext
         ChatStore.attach(chatFile(app))
-        if (!restored) {
-            // First message since the app started: give the model back the conversation the chat screen still shows.
-            restored = true
-            val chat = ChatStore.forRequest()
-            val earlier = if (chat.lastOrNull()?.first == "user") chat.dropLast(1) else chat   // the last one is this message
-            session.restore(HistoryRestore.fromChat(earlier))
-        }
+        val targetConversationId = conversationId ?: ChatStore.activeId()
+        val session = sessionFor(targetConversationId)
+        activeSession = session
         ChatStore.save()
         val store = facts(app)
         val caps = PetStores.capabilities(app)
@@ -110,6 +125,7 @@ object PetAgent {
         // Everything the chat hears goes through the pacer; it clears [busy] just before the final event.
         val out = PacedSink(ui, charsPerSecond = REVEAL_CHARS_PER_SECOND, beforeEnd = {
             busy = false
+            if (activeSession === session) activeSession = null
             ChatStore.save()
         })
         pacer = out

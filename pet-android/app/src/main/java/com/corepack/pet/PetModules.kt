@@ -61,6 +61,7 @@ object PetModules {
         TasksNotesModule(app),
         PhoneActionsModule(app),
         ScreenModule(),
+        PhoneControlModule(),
         LookupsModule(),
         WorkspaceModule(WorkspaceHub.env(app)),
         remote(app),

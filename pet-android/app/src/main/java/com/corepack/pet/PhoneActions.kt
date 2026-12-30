@@ -186,7 +186,7 @@ object PhoneActions {
         return when (keys) {
             "enter", "return" -> when {
                 android.os.Build.VERSION.SDK_INT < 30 -> "enter needs Android 11"
-                !approve("Press Enter? It may send or submit.") -> "you did not approve it"
+                !isSearchBox(node) && !approve("Press Enter? It may send or submit.") -> "you did not approve it"
                 else -> act(Node.AccessibilityAction.ACTION_IME_ENTER.id)
             }
             "backspace" -> if (node.isPassword) "passwords are never edited" else setText(node, current(node).dropLast(1))
@@ -199,6 +199,12 @@ object PhoneActions {
             "ctrl+v" -> act(Node.ACTION_PASTE)
             else -> "no phone equivalent for $keys"
         }
+    }
+
+    private fun isSearchBox(node: Node): Boolean {
+        val label = listOf(node.hintText, node.contentDescription, node.viewIdResourceName, node.text, node.className)
+            .joinToString(" ").lowercase()
+        return listOf("search", "find", "query", "address", "url").any { it in label }
     }
 
     private fun open(s: ScreenService, name: String): String? {

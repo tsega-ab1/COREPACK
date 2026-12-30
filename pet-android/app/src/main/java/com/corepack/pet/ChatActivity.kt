@@ -2,11 +2,14 @@ package com.corepack.pet
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.Dialog
 import android.graphics.Color
 import android.graphics.Typeface
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -14,8 +17,10 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.PopupMenu
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import com.corepack.pet.agent.ToolConfirmText
 import com.corepack.pet.workspace.FormAsker
 import com.corepack.pet.workspace.WorkspaceFormDialog
@@ -25,6 +30,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
+import java.util.Calendar
 
 /**
  * A bottom-sheet style chat that opens over whatever app is underneath.
@@ -37,6 +43,7 @@ class ChatActivity : Activity() {
         @Volatile
         var visible = false
 
+        const val EXTRA_INITIAL_PROMPT = "com.corepack.pet.extra.INITIAL_PROMPT"
         private const val MAX_CONTEXT = 6000
         private val QUICK_ACTIONS = listOf(
             "Summarize" to "Summarize this in two or three sentences:",
@@ -54,6 +61,9 @@ class ChatActivity : Activity() {
     private lateinit var action: Button
 
     private val views = HashMap<ChatStore.Msg, TextView>()
+    private var activeConversationId: String = ""
+    @Volatile
+    private var turnConversationId: String = ""
 
     /** Text shared into the pet (Share, or "Ask pet" on selected text), waiting to be used. */
     private var contextText: String? = null
@@ -72,7 +82,8 @@ class ChatActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ChatStore.attach(java.io.File(filesDir, "chat.json"))      // bring back the conversation from before a restart
+        ChatStore.attach(java.io.File(filesDir, "chat.json"))
+        activeConversationId = ChatStore.activeId()
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -80,10 +91,30 @@ class ChatActivity : Activity() {
             setBackgroundColor(Color.WHITE)
         }
         title = TextView(this).apply {
-            text = "Chat"
+            text = ChatStore.activeInfo().title
             textSize = 16f
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
             setTextColor(0xFF26215C.toInt())
+            setTypeface(typeface, Typeface.BOLD)
+            gravity = Gravity.CENTER_VERTICAL
         }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        header.addView(Button(this).apply {
+            text = "☰"
+            isAllCaps = false
+            contentDescription = "Chat history"
+            setOnClickListener { openHistory() }
+        })
+        header.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        header.addView(Button(this).apply {
+            text = "+ New"
+            isAllCaps = false
+            setOnClickListener { startNewConversation() }
+        })
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll = ScrollView(this).apply { addView(list) }
         input = EditText(this).apply {
@@ -135,7 +166,7 @@ class ChatActivity : Activity() {
         })
         contextBar.addView(HorizontalScrollView(this).apply { addView(chips) })
 
-        root.addView(title)
+        root.addView(header)
         root.addView(contextBar)
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.addView(row)
@@ -147,8 +178,266 @@ class ChatActivity : Activity() {
         )
         window.setGravity(Gravity.BOTTOM)
 
-        for (m in ChatStore.snapshot()) render(m)
+        for (m in ChatStore.snapshot(activeConversationId)) render(m)
+        updateHeaderTitle()
         handleIncoming(intent)
+    }
+
+    private fun updateHeaderTitle(thinking: Boolean = false) {
+        val currentTitle = ChatStore.title(activeConversationId) ?: "Chat"
+        title.text = if (thinking) "$currentTitle · thinking…" else currentTitle
+    }
+
+    private fun refreshConversation() {
+        activeConversationId = ChatStore.activeId()
+        views.clear()
+        list.removeAllViews()
+        for (message in ChatStore.snapshot(activeConversationId)) render(message)
+        updateHeaderTitle()
+    }
+
+    private fun startNewConversation() {
+        if (PetAgent.busy) {
+            Toast.makeText(this, "Finish or stop the current reply before starting another chat.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        activeConversationId = ChatStore.createNew()
+        clearContext()
+        refreshConversation()
+        input.requestFocus()
+    }
+
+    private fun selectConversation(id: String) {
+        if (PetAgent.busy) {
+            Toast.makeText(this, "Finish or stop the current reply before switching chats.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (ChatStore.switchTo(id)) {
+            activeConversationId = id
+            clearContext()
+            refreshConversation()
+        }
+    }
+
+    private fun openHistory() {
+        if (PetAgent.busy) {
+            Toast.makeText(this, "Stop the current reply before managing chats.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val dialog = Dialog(this)
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(16), dp(18), dp(14))
+            setBackgroundColor(Color.WHITE)
+        }
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        top.addView(TextView(this).apply {
+            text = "Your chats"
+            textSize = 20f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(0xFF26215C.toInt())
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        top.addView(Button(this).apply {
+            text = "+ New chat"
+            isAllCaps = false
+            setOnClickListener {
+                dialog.dismiss()
+                startNewConversation()
+            }
+        })
+        val search = EditText(this).apply {
+            hint = "Search chats and messages"
+            setSingleLine(true)
+            setTextColor(0xFF2C2C2A.toInt())
+            setHintTextColor(0xFF888780.toInt())
+        }
+        val historyList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val historyScroll = ScrollView(this).apply {
+            isFillViewport = true
+            addView(historyList)
+        }
+        val footer = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+        }
+        footer.addView(Button(this).apply {
+            text = "Delete all chats"
+            isAllCaps = false
+            setOnClickListener {
+                AlertDialog.Builder(this@ChatActivity)
+                    .setTitle("Delete all chats?")
+                    .setMessage("This permanently removes all conversations stored on this phone.")
+                    .setNegativeButton("Cancel", null)
+                    .setPositiveButton("Delete all") { _, _ ->
+                        val removed = ChatStore.deleteAll()
+                        PetAgent.forgetAllConversations(removed)
+                        refreshConversation()
+                        dialog.dismiss()
+                    }
+                    .show()
+            }
+        })
+        panel.addView(top)
+        panel.addView(search, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(10)
+            bottomMargin = dp(8)
+        })
+        panel.addView(historyScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        panel.addView(footer)
+
+        fun section(label: String) {
+            historyList.addView(TextView(this).apply {
+                text = label
+                textSize = 12f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(0xFF77746F.toInt())
+                setPadding(dp(4), dp(12), dp(4), dp(5))
+            })
+        }
+
+        lateinit var renderHistory: (String) -> Unit
+
+        fun showRename(item: ChatStore.ConversationInfo) {
+            val field = EditText(this).apply {
+                setSingleLine(true)
+                setText(item.title)
+                selectAll()
+            }
+            AlertDialog.Builder(this)
+                .setTitle("Rename chat")
+                .setView(field)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Save") { _, _ ->
+                    if (!ChatStore.rename(item.id, field.text.toString())) {
+                        Toast.makeText(this, "Enter a chat title.", Toast.LENGTH_SHORT).show()
+                    }
+                    updateHeaderTitle()
+                    renderHistory(search.text.toString())
+                }
+                .show()
+        }
+
+        fun showDelete(item: ChatStore.ConversationInfo) {
+            AlertDialog.Builder(this)
+                .setTitle("Delete chat?")
+                .setMessage("Delete ‘${item.title}’? This cannot be undone.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Delete") { _, _ ->
+                    PetAgent.forgetConversation(item.id)
+                    ChatStore.delete(item.id)
+                    refreshConversation()
+                    renderHistory(search.text.toString())
+                }
+                .show()
+        }
+
+        renderHistory = { query ->
+            historyList.removeAllViews()
+            val items = ChatStore.conversations(query)
+            if (items.isEmpty()) {
+                historyList.addView(TextView(this).apply {
+                    text = if (query.isBlank()) "No conversations yet. Start a new chat." else "No chats match ‘$query’."
+                    textSize = 14f
+                    setTextColor(0xFF77746F.toInt())
+                    setPadding(dp(8), dp(22), dp(8), dp(22))
+                })
+            } else {
+                var previousSection = ""
+                for (item in items) {
+                    val label = historySection(item.updatedAt)
+                    if (label != previousSection) {
+                        section(label)
+                        previousSection = label
+                    }
+                    val row = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(dp(10), dp(8), dp(4), dp(8))
+                        val bg = GradientDrawable()
+                        bg.cornerRadius = dp(12).toFloat()
+                        bg.setColor(if (item.id == activeConversationId) 0xFFECEBFA.toInt() else 0xFFF7F6F2.toInt())
+                        background = bg
+                        isClickable = true
+                        isFocusable = true
+                    }
+                    val textColumn = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                    textColumn.addView(TextView(this).apply {
+                        text = item.title
+                        textSize = 14f
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                        setTypeface(typeface, Typeface.BOLD)
+                        setTextColor(0xFF26215C.toInt())
+                    })
+                    if (item.preview.isNotBlank()) textColumn.addView(TextView(this).apply {
+                        text = item.preview
+                        textSize = 12f
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                        setTextColor(0xFF77746F.toInt())
+                    })
+                    row.addView(textColumn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    val more = Button(this).apply {
+                        text = "⋮"
+                        isAllCaps = false
+                        minWidth = dp(40)
+                        setPadding(0, 0, 0, 0)
+                        setOnClickListener { anchor ->
+                            PopupMenu(this@ChatActivity, anchor).apply {
+                                menu.add("Rename").setOnMenuItemClickListener {
+                                    showRename(item)
+                                    true
+                                }
+                                menu.add("Delete").setOnMenuItemClickListener {
+                                    showDelete(item)
+                                    true
+                                }
+                            }.show()
+                        }
+                    }
+                    row.addView(more)
+                    row.setOnClickListener {
+                        dialog.dismiss()
+                        selectConversation(item.id)
+                    }
+                    historyList.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        bottomMargin = dp(5)
+                    })
+                }
+            }
+        }
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = renderHistory(s?.toString().orEmpty())
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+        renderHistory("")
+        dialog.setContentView(panel)
+        dialog.show()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, (resources.displayMetrics.heightPixels * 0.82f).toInt())
+    }
+
+    private fun historySection(timestamp: Long): String {
+        val now = Calendar.getInstance()
+        fun startOfDay(calendar: Calendar): Calendar = (calendar.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val today = startOfDay(now).timeInMillis
+        val yesterday = startOfDay(now).apply { add(Calendar.DAY_OF_YEAR, -1) }.timeInMillis
+        val weekAgo = startOfDay(now).apply { add(Calendar.DAY_OF_YEAR, -7) }.timeInMillis
+        return when {
+            timestamp >= today -> "Today"
+            timestamp >= yesterday -> "Yesterday"
+            timestamp >= weekAgo -> "Previous 7 days"
+            else -> "Older"
+        }
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -159,6 +448,19 @@ class ChatActivity : Activity() {
 
     /** Text arriving from another app: Share to the pet, or "Ask pet" in the selection menu. */
     private fun handleIncoming(i: Intent?) {
+        val initialPrompt = i?.getStringExtra(EXTRA_INITIAL_PROMPT)?.trim()
+        if (!initialPrompt.isNullOrEmpty()) {
+            i.removeExtra(EXTRA_INITIAL_PROMPT)
+            if (ChatStore.snapshot(activeConversationId).isNotEmpty()) {
+                activeConversationId = ChatStore.createNew()
+                refreshConversation()
+            }
+            input.setText(initialPrompt.take(MAX_CONTEXT))
+            input.setSelection(input.text.length)
+            input.requestFocus()
+            return
+        }
+
         val shared = when (i?.action) {
             Intent.ACTION_SEND -> i.getStringExtra(Intent.EXTRA_TEXT)
             Intent.ACTION_PROCESS_TEXT -> i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
@@ -217,6 +519,12 @@ class ChatActivity : Activity() {
         visible = true
         PetAgent.toolConfirmer = confirmer
         WorkspaceHub.asker = formAsker
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::action.isInitialized) action.text = if (PetAgent.busy) "Stop" else "Send"
+        if (::title.isInitialized) updateHeaderTitle()
     }
 
     override fun onStop() {
@@ -298,18 +606,22 @@ class ChatActivity : Activity() {
     /** [shown] is what the chat displays; [sent] is what the model receives. */
     private fun submit(shown: String, sent: String) {
         clearContext()
-        render(ChatStore.add("user", shown))
+        activeConversationId = ChatStore.activeId()
+        turnConversationId = activeConversationId
+        val conversationId = turnConversationId
+        render(ChatStore.add(conversationId, "user", shown))
+        ChatStore.save()
         live = null
         action.text = "Stop"
-        title.text = "Chat - thinking..."
+        updateHeaderTitle(thinking = true)
         PetBus.set(Phase.THINKING)
-        PetAgent.send(this, sent, agentListener)
+        PetAgent.send(this, sent, agentListener, conversationId)
     }
 
     private fun finishTurn() {
         ui {
             action.text = "Send"
-            title.text = "Chat"
+            updateHeaderTitle()
         }
     }
 
@@ -319,13 +631,13 @@ class ChatActivity : Activity() {
             val current = live
             live = null
             if (current != null && current.text.isEmpty()) {
-                ChatStore.remove(current)
+                ChatStore.remove(turnConversationId, current)
                 ui { unrender(current) }
             }
-            val note = ChatStore.add("tool", "used $name")
+            val note = ChatStore.add(turnConversationId, "tool", "used $name")
             lastToolNote = note
             ui {
-                title.text = "Chat - using $name..."
+                title.text = "${ChatStore.title(turnConversationId) ?: "Chat"} · using $name…"
                 render(note)
             }
         }
@@ -338,17 +650,17 @@ class ChatActivity : Activity() {
         }
 
         override fun onToken(text: String) {
-            val m = live ?: ChatStore.add("assistant", "").also { live = it }
+            val m = live ?: ChatStore.add(turnConversationId, "assistant", "").also { live = it }
             m.text = m.text + text
             ui {
-                title.text = "Chat"
+                updateHeaderTitle()
                 render(m)
             }
         }
 
         override fun onDone(text: String) {
             if (live == null && text.isNotEmpty()) {
-                val m = ChatStore.add("assistant", text)
+                val m = ChatStore.add(turnConversationId, "assistant", text)
                 ui { render(m) }
             }
             live = null
@@ -359,10 +671,10 @@ class ChatActivity : Activity() {
             val current = live
             live = null
             if (current != null && current.text.isEmpty()) {
-                ChatStore.remove(current)
+                ChatStore.remove(turnConversationId, current)
                 ui { unrender(current) }
             }
-            val err = ChatStore.add("error", message)
+            val err = ChatStore.add(turnConversationId, "error", message)
             ui { render(err) }
             finishTurn()
         }

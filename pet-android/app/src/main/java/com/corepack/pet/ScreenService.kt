@@ -21,6 +21,25 @@ class ScreenService : AccessibilityService() {
         return super.onUnbind(intent)
     }
 
+    /** A real picture of the screen (Android 11+), or null. Secure windows, like banking apps, come out black. */
+    fun shot(): android.graphics.Bitmap? {
+        if (android.os.Build.VERSION.SDK_INT < 30) return null
+        val wait = java.util.concurrent.CountDownLatch(1)
+        var bitmap: android.graphics.Bitmap? = null
+        takeScreenshot(android.view.Display.DEFAULT_DISPLAY, java.util.concurrent.Executors.newSingleThreadExecutor(),
+            object : TakeScreenshotCallback {
+                override fun onSuccess(result: ScreenshotResult) {
+                    bitmap = android.graphics.Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
+                        ?.copy(android.graphics.Bitmap.Config.ARGB_8888, false)
+                    result.hardwareBuffer.close()
+                    wait.countDown()
+                }
+                override fun onFailure(errorCode: Int) { wait.countDown() }
+            })
+        wait.await(3, java.util.concurrent.TimeUnit.SECONDS)
+        return bitmap
+    }
+
     /** The screen as text: the app, then one line per visible text, button or field. */
     fun readScreen(): String {
         val root = targetRoot() ?: return "error: nothing readable is on screen right now"
