@@ -18,6 +18,11 @@ class FreefallActivity : Activity() {
         val task = EditText(this).apply { hint = "Task" }
         val out = TextView(this).apply { setTextIsSelectable(true); text = FreefallClient.log }
         val real = CheckBox(this).apply { text = "Run for real (off: only show the steps)" }
+        val ask = CheckBox(this).apply {
+            text = "Ask before send, delete, pay or other risky steps"
+            isChecked = prefs.getBoolean("ask_risky", true)
+            setOnCheckedChangeListener { _, on -> prefs.edit().putBoolean("ask_risky", on).apply() }
+        }
         val run = Button(this).apply {
             text = "Send to Freefall"
             setOnClickListener {
@@ -52,7 +57,7 @@ class FreefallActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             fitsSystemWindows = true
             setPadding(32, 32, 32, 32)
-            listOf(note, token, task, real, run, local, stop).forEach { addView(it) }
+            listOf(note, token, task, real, ask, run, local, stop).forEach { addView(it) }
             addView(ScrollView(context).apply { addView(out) })
         })
         FreefallClient.onLog = { out.text = FreefallClient.log }

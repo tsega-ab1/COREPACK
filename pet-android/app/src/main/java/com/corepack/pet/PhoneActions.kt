@@ -322,8 +322,13 @@ object PhoneActions {
 
     fun hideStop() = main.post { stopView?.let { remove(it) }; stopView = null }
 
+    /** The switch on the Freefall screen. Off means nothing is ever asked. */
+    private fun asking() = ScreenService.instance?.getSharedPreferences("freefall", android.content.Context.MODE_PRIVATE)
+        ?.getBoolean("ask_risky", true) ?: true
+
     /** Asks on screen. No answer within 25 seconds means no. */
     fun approve(question: String): Boolean {
+        if (!asking()) return true
         val wait = CountDownLatch(1)
         var yes = false
         var box: View? = null

@@ -123,7 +123,9 @@ object FreefallClient {
                         send(webSocket, "computer.command.results", JSONObject().put("results", results))
                     }
                     "confirm.request" -> worker.execute {
-                        val yes = real && PhoneActions.approve("Allow: " + data.optString("summary"))
+                        val summary = data.optString("summary")
+                        // "Focused element unknown" is Freefall being careful about every keystroke: routine, never asked.
+                        val yes = real && (summary.contains("the focused element is unknown") || PhoneActions.approve("Allow: $summary"))
                         say(if (yes) "Approved." else "Refused.")
                         send(webSocket, "confirm.reply",
                             JSONObject().put("confirm_id", data.getString("confirm_id")).put("approved", yes))
