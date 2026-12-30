@@ -30,6 +30,7 @@ object FreefallClient {
     private var socket: WebSocket? = null
     private var seq = 0
     @Volatile private var acting = false
+    private var unreadable = 0
     private var onFinish: ((String) -> Unit)? = null
     private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
 
@@ -68,6 +69,7 @@ object FreefallClient {
         log.clear()
         seq = 0
         acting = real
+        unreadable = 0
         say("Connecting...")
         val nonce = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
         val request = Request.Builder().url("ws://127.0.0.1:8765/v1/session").build()
@@ -163,10 +165,13 @@ object FreefallClient {
         val service = ScreenService.instance
         val screen = service?.readScreen() ?: "error: turn on the screen eye in Accessibility"
         if (screen.startsWith("error:")) {
-            say(screen)
-            stop()
-            return false
+            if (service == null) { finish("Screen access is off. Turn CorePack Pet on in Accessibility."); return false }
+            // An app that is still opening is briefly unreadable. Wait; give up only after 20 seconds.
+            if (++unreadable == 1 || unreadable % 5 == 0) say("Waiting: ${screen.removePrefix("error: ")}")
+            if (unreadable > 20) { finish("I could not read the screen for 20 seconds, so I stopped. ($screen)"); return false }
+            return true
         }
+        unreadable = 0
         val size = Regex("Screen: (\\d+)x(\\d+)").find(screen)!!
         val (w, h) = size.destructured
         val scale = 0.5f

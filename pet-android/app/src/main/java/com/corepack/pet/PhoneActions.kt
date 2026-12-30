@@ -231,8 +231,9 @@ object PhoneActions {
             ScreenGuard.blockedReason(found[0].second)?.let { return it }
             pm.getLaunchIntentForPackage(found[0].second) ?: return "that app cannot be opened"
         }
-        return runCatching { s.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-            .exceptionOrNull()?.message
+        val failure = runCatching { s.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.exceptionOrNull()
+        Thread.sleep(1500) // Let the app's window appear before the next look at the screen.
+        return failure?.message
     }
 
     // ---- What floats over other apps ----
